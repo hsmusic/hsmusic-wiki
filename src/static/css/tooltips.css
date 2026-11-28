@@ -213,7 +213,7 @@
   .contribution-tooltip .external-icon svg {
     width: 18px !important;
     height: 18px !important;
-    top: -0.1em;
+    top: -0.1em !important;
   }
 
   .contribution-tooltip .chronology-symbol {
