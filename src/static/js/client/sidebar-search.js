@@ -49,12 +49,12 @@ export const info = {
   failedContainer: null,
 
   filterContainer: null,
-  albumFilterLink: null,
-  artistFilterLink: null,
-  flashFilterLink: null,
-  groupFilterLink: null,
-  tagFilterLink: null,
-  trackFilterLink: null,
+  albumFilterLink: null, albumCountSpan: null,
+  artistFilterLink: null, artistCountSpan: null,
+  flashFilterLink: null, flashCountSpan: null,
+  groupFilterLink: null, groupCountSpan: null,
+  tagFilterLink: null, tagCountSpan: null,
+  trackFilterLink: null, trackCountSpan: null,
 
   resultsRule: null,
   resultsContainer: null,
@@ -395,25 +395,46 @@ export function mutatePageContent() {
 
   cssProp(info.filterContainer, 'display', 'none');
 
-  forEachFilter((type, _filterLink) => {
+  let currentFilterChunk;
+
+  forEachFilter((type, _filterLink, _countSpan) => {
     // TODO: It's probably a sin to access `session` during this step LOL
     const {session} = info;
+
+    if (!currentFilterChunk || type === 'artist') {
+      currentFilterChunk = document.createElement('div');
+      currentFilterChunk.classList.add('wiki-search-filter-chunk');
+      info.filterContainer.appendChild(currentFilterChunk);
+    }
 
     const filterLink = document.createElement('a');
 
     filterLink.href = '#';
     filterLink.classList.add('wiki-search-filter-link');
+    filterLink.dataset.referenceType = type;
 
     if (session.activeFilterType === type) {
       filterLink.classList.add('active');
     }
 
+    const labelSpan = document.createElement('span');
+    labelSpan.classList.add('wiki-search-filter-label');
+
     const string = info[type + 'ResultFilterString'];
-    filterLink.appendChild(templateContent(string));
+    labelSpan.appendChild(templateContent(string));
+    filterLink.appendChild(labelSpan);
 
     info[type + 'FilterLink'] = filterLink;
+    currentFilterChunk.appendChild(filterLink);
 
-    info.filterContainer.appendChild(filterLink);
+    const countSpan = document.createElement('span');
+
+    countSpan.classList.add('wiki-search-filter-count');
+    countSpan.appendChild(document.createTextNode('0'));
+
+    info[type + 'CountSpan'] = countSpan;
+    filterLink.appendChild(document.createTextNode(' '));
+    filterLink.appendChild(countSpan);
   });
 
   info.searchBoxContent.appendChild(info.filterContainer);
@@ -716,7 +737,7 @@ function forEachFilter(callback) {
   ];
 
   for (const type of filterOrder) {
-    callback(type, info[type + 'FilterLink']);
+    callback(type, info[type + 'FilterLink'], info[type + 'CountSpan']);
   }
 }
 
@@ -1114,17 +1135,28 @@ function showFilterElements(results) {
 
   const tidiedResults = tidyResults(results);
 
+  const countReferenceTypes = {};
+  for (const {referenceType: type} of tidiedResults) {
+    if (type in countReferenceTypes) {
+      countReferenceTypes[type]++;
+    } else {
+      countReferenceTypes[type] = 1;
+    }
+  }
+
   const allReferenceTypes =
-    unique(tidiedResults.map(result => result.referenceType));
+    Object.keys(countReferenceTypes);
 
   let shownAny = false;
 
-  forEachFilter((type, filterLink) => {
+  forEachFilter((type, filterLink, countSpan) => {
     filterLink.classList.remove('shown', 'hidden');
 
     if (allReferenceTypes.includes(type) || type === queriedKind) {
       shownAny = true;
       cssProp(filterLink, 'display', null);
+
+      countSpan.innerText = countReferenceTypes[type];
 
       if (queriedKind) {
         filterLink.setAttribute('inert', 'inert');
