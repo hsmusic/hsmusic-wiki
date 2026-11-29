@@ -7,14 +7,15 @@
     z-index: 100;
 
     --keep-viewport-visible: 125px;
-    max-height: max(245px, 60vh, calc(100vh - var(--keep-viewport-visible)));
+    &:where(#banner.short ~ * *) {
+      --keep-viewport-visible: 180px;
+    }
 
-    display: flex;
-    flex-direction: column;
-  }
-
-  #banner.short ~ * .wiki-search-sidebar-box {
-    --keep-viewport-visible: 180px;
+    .sidebar-content {
+      max-height: max(245px, 60vh, calc(100vh - var(--keep-viewport-visible)));
+      display: flex;
+      flex-direction: column;
+    }
   }
 }
 
@@ -325,14 +326,14 @@
 /* Divider above search result list */
 
 @layer layout {
-  .wiki-search-sidebar-box > hr {
+  .wiki-search-sidebar-box .sidebar-content > hr {
     margin-top: 4px !important;
     margin-bottom: 4px !important;
   }
 }
 
 @layer material {
-  .wiki-search-sidebar-box > hr {
+  .wiki-search-sidebar-box .sidebar-content > hr {
     border-color: var(--dim-color);
     border-style: none none solid none;
   }

@@ -33,6 +33,7 @@ export const info = {
 
   searchSidebarColumn: null,
   searchBox: null,
+  searchBoxContent: null,
   searchLabel: null,
   searchInput: null,
 
@@ -182,6 +183,9 @@ export function getPageReferences() {
     return;
   }
 
+  info.searchBoxContent =
+    info.searchBox.querySelector('.sidebar-content');
+
   info.searchLabel =
     info.searchBox.querySelector('.wiki-search-label');
 
@@ -327,7 +331,7 @@ export function mutatePageContent() {
 
   cssProp(info.contextContainer, 'display', 'none');
 
-  info.searchBox.appendChild(info.contextContainer);
+  info.searchBoxContent.appendChild(info.contextContainer);
 
   // Progress section
 
@@ -357,8 +361,8 @@ export function mutatePageContent() {
   info.progressContainer.appendChild(info.progressLabel);
   info.progressContainer.appendChild(info.progressBar);
 
-  info.searchBox.appendChild(info.progressRule);
-  info.searchBox.appendChild(info.progressContainer);
+  info.searchBoxContent.appendChild(info.progressRule);
+  info.searchBoxContent.appendChild(info.progressContainer);
 
   // Search failed section
 
@@ -379,8 +383,8 @@ export function mutatePageContent() {
   cssProp(info.failedRule, 'display', 'none');
   cssProp(info.failedContainer, 'display', 'none');
 
-  info.searchBox.appendChild(info.failedRule);
-  info.searchBox.appendChild(info.failedContainer);
+  info.searchBoxContent.appendChild(info.failedRule);
+  info.searchBoxContent.appendChild(info.failedContainer);
 
   // Filter section
 
@@ -412,7 +416,7 @@ export function mutatePageContent() {
     info.filterContainer.appendChild(filterLink);
   });
 
-  info.searchBox.appendChild(info.filterContainer);
+  info.searchBoxContent.appendChild(info.filterContainer);
 
   // Results section
 
@@ -434,8 +438,8 @@ export function mutatePageContent() {
 
   info.resultsContainer.appendChild(info.results);
 
-  info.searchBox.appendChild(info.resultsRule);
-  info.searchBox.appendChild(info.resultsContainer);
+  info.searchBoxContent.appendChild(info.resultsRule);
+  info.searchBoxContent.appendChild(info.resultsContainer);
 
   // End search section
 
@@ -460,8 +464,8 @@ export function mutatePageContent() {
   cssProp(info.endSearchRule, 'display', 'none');
   cssProp(info.endSearchLine, 'display', 'none');
 
-  info.searchBox.appendChild(info.endSearchRule);
-  info.searchBox.appendChild(info.endSearchLine);
+  info.searchBoxContent.appendChild(info.endSearchRule);
+  info.searchBoxContent.appendChild(info.endSearchLine);
 
   // Accommodate the web browser reconstructing the search input with a value
   // that was previously entered (or restored after recall), i.e. because
