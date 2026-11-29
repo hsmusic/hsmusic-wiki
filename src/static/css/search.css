@@ -376,6 +376,7 @@
   .wiki-search-sidebar-box .sidebar-content > hr {
     border-color: var(--dim-color);
     border-style: none none solid none;
+    opacity: 0.4;
   }
 }
 
@@ -410,9 +411,9 @@
   }
 
   .wiki-search-results-container.has-results::before {
-    height: 8px; top: -2px;
-    background: linear-gradient(to bottom, black, black 50%, transparent);
-    opacity: 0.4;
+    height: 12px; top: -2px;
+    background: linear-gradient(to bottom, black, black 20%, transparent);
+    opacity: 0.7;
   }
 
   /* Shadow along bottom edge */
@@ -424,7 +425,7 @@
   .wiki-search-results-container.has-results::after {
     height: 16px; bottom: -2px;
     background: linear-gradient(to top, black, black 30%, transparent);
-    opacity: 0.4;
+    opacity: 0.6;
   }
 }
 

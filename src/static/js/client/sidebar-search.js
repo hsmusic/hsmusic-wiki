@@ -971,7 +971,7 @@ function showSidebarSearchResults(results) {
   }
 
   if (shownAnyResults) {
-    info.results.classList.add('has-results');
+    info.resultsContainer.classList.add('has-results');
 
     showContextControls();
 
@@ -980,7 +980,7 @@ function showSidebarSearchResults(results) {
 
     tidySidebarSearchColumn();
   } else {
-    info.results.classList.remove('has-results');
+    info.resultsContainer.classList.remove('has-results');
 
     const p = document.createElement('p');
     p.classList.add('wiki-search-no-results');
