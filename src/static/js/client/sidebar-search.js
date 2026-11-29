@@ -974,6 +974,7 @@ function showSidebarSearchResults(results) {
     info.resultsContainer.classList.add('has-results');
 
     showContextControls();
+    scrollSearchResultsToTop();
 
     cssProp(info.endSearchRule, 'display', 'block');
     cssProp(info.endSearchLine, 'display', 'block');
@@ -1744,8 +1745,6 @@ function toggleSidebarSearchFilter(toggleType) {
       if (session.activeQueryResults) {
         shownAnyResults =
           fillResultElements(session.activeQueryResults, {filterType});
-
-        scrollSearchResultsToTop();
       }
 
       session.activeFilterType = filterType;
