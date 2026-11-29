@@ -168,6 +168,9 @@ for (const module of modules) {
   if (info.session) {
     const sessionSpecs = info.session;
 
+    let disconnectSessionStorage = false;
+    let restoreWrittenValues = {};
+
     info.session = {};
 
     for (const [key, entry] of Object.entries(sessionSpecs)) {
@@ -251,16 +254,6 @@ for (const module of modules) {
             value = '';
           }
 
-          const maxLength = getMaxLength();
-          if (value.length > maxLength) {
-            console.warn(
-              `Requested to set session storage ${storageKey} ` +
-              `beyond maximum length ${maxLength}, ` +
-              `ignoring this value.`);
-            console.trace();
-            return;
-          }
-
           let sessionOperation;
           if (value === '') {
             fallbackValue = null;
@@ -276,8 +269,42 @@ for (const module of modules) {
             };
           }
 
+          const maxLength = getMaxLength();
+          if (!disconnectSessionStorage && value.length > maxLength) {
+            disconnectSessionStorage = true;
+            console.warn(
+              `Requested to set session storage ${storageKey} ` +
+              `beyond maximum length ${maxLength}, ` +
+              `disconnecting ${infoKey} from storage and only saving to memory.`);
+            console.trace();
+
+            try {
+              for (const [storageKey, oldValue] of Object.entries(restoreWrittenValues)) {
+                if (oldValue === null) {
+                  sessionStorage.removeItem(storageKey);
+                } else {
+                  sessionStorage.setItem(storageKey, oldValue);
+                }
+              }
+            } catch {
+              if (!(error instanceof DOMException)) {
+                throw error;
+              }
+            }
+          }
+
+          if (disconnectSessionStorage) {
+            return;
+          }
+
           try {
-            sessionOperation();
+            if (storageKey in restoreWrittenValues) {
+              sessionOperation();
+            } else {
+              const oldValue = sessionStorage.getItem(storageKey);
+              sessionOperation();
+              restoreWrittenValues[storageKey] = oldValue;
+            }
           } catch (error) {
             if (!(error instanceof DOMException)) {
               throw error;
