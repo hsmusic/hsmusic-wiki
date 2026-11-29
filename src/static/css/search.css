@@ -237,7 +237,7 @@
   .wiki-search-filter-chunk {
     display: inline-block;
 
-    :where(:not(:last-child)) {
+    &:where(:not(:last-child)) {
       margin-right: 6px;
     }
   }
