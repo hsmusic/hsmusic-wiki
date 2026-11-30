@@ -78,8 +78,7 @@
 /* Layout - Medium or Thin */
 
 @media (max-width: 849.98px) {
-  .sidebar.hide-for-narrow-layout,
-  .sidebar-box-joiner.hide-for-narrow-layout,
+  .sidebar-column .hide-for-narrow-layout,
   .sidebar-column.all-boxes-hide-for-narrow-layout {
     display: none;
   }

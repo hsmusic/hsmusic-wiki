@@ -159,7 +159,10 @@ export default {
 
           data.isTrackPage &&
             relations.albumGroupBoxes,
-        ], {[html.joinChildren]: html.tag('hr')}),
+        ], {
+          [html.joinChildren]:
+            html.tag('hr', {class: 'hide-for-narrow-layout'}),
+        }),
     });
   },
 };
