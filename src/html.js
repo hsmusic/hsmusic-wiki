@@ -2138,10 +2138,7 @@ export class Template {
       throw error;
     }
 
-    if (value !== this.#slotValues[slotName]) {
-      this.#slotValues[slotName] = value;
-      this.#cachedContent = undefined;
-    }
+    this.#slotValues[slotName] = value;
   }
 
   setSlots(slotNamesToValues, {dry = false} = {}) {
