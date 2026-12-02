@@ -20,6 +20,7 @@ import {
   isDirectory,
   isExcludingURLsReason,
   isFileExtension,
+  isName,
   isNumber,
   isString,
   strictArrayOf,
@@ -152,10 +153,16 @@ export class Track extends Thing {
     name: name(V('Unnamed Track')),
     nameText: contentString(),
 
+    shortName: {
+      flags: {update: true, expose: true},
+      update: {validate: isName},
+    },
+
     nameStyle: [
       exposeUpdateValueOrContinue({
         validate: input.value(is(...[
           'normal',
+          'long',
           'utility',
           'unofficial',
           'unofficial localization',
@@ -1232,6 +1239,7 @@ export class Track extends Thing {
 
       'Track': {property: 'name'},
       'Track Text': {property: 'nameText'},
+      'Short Name': {property: 'shortName'},
 
       'Name Style': {property: 'nameStyle'},
       'Name Detail': {property: 'nameDetail'},

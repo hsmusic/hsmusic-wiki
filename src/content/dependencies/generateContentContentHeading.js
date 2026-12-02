@@ -10,6 +10,9 @@ export default {
 
     nameStyle:
       (thing ? thing.nameStyle : null),
+
+    shortName:
+      (thing ? thing.shortName ?? thing.nameShort ?? null : null),
   }),
 
   slots: {
@@ -45,7 +48,11 @@ export default {
           }
 
           const name =
-            (data.nameStyle === 'utility' ||
+            (data.nameStyle === 'long'
+              ? (data.shortName === data.name
+                  ? null
+                  : data.shortName)
+           : data.nameStyle === 'utility' ||
              data.nameStyle === 'unofficial' ||
              data.nameStyle === 'unofficial localization'
               ? null
