@@ -82,9 +82,7 @@ export default {
         .map(entry => relation('generateContentEntry', entry)),
 
     creditingSourcesSection:
-      relation('generateCollapsedContentEntrySection',
-        flash.creditingSources,
-        flash),
+      relation('generateCollapsedContentEntrySection', flash.creditingSources),
   }),
 
   data: (_query, flash) => ({
@@ -156,10 +154,7 @@ export default {
           html.tags([
             relations.contentHeading.cloneWithSlots({
               attributes: {id: 'features'},
-              title:
-                language.$('releaseInfo.tracksFeatured', {
-                  flash: html.tag('i', data.name),
-                }),
+              title: language.$('connection.flash.track.features'),
             }),
 
             relations.featuredTracksList,
@@ -168,10 +163,7 @@ export default {
           html.tags([
             relations.contentHeading.cloneWithSlots({
               attributes: {id: 'previously-featured'},
-              title:
-                language.$('releaseInfo.tracksPreviouslyFeatured', {
-                  flash: html.tag('i', data.name),
-                }),
+              title: language.$('connection.flash.track.previouslyFeatured'),
             }),
 
             relations.previouslyFeaturedTracksList,

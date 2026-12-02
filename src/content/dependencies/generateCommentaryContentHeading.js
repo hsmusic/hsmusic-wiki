@@ -9,8 +9,8 @@ export default {
   }),
 
   relations: (relation, _query, thing) => ({
-    contentContentHeading:
-      relation('generateContentContentHeading', thing),
+    contentHeading:
+      relation('generateContentHeading', thing),
   }),
 
   data: (query, _thing) => ({
@@ -26,18 +26,17 @@ export default {
   }),
 
   generate: (data, relations, {language}) =>
-    relations.contentContentHeading.slots({
+    relations.contentHeading.slots({
       // It's #artist-commentary for legacy reasons... Sorry...
       attributes: {id: 'artist-commentary'},
 
-      string:
-        language.encapsulate('misc.artistCommentary', capsule =>
-          (data.onlyWikiEditorCommentary
-            ? language.encapsulate(capsule, 'onlyWikiCommentary')
-         : data.hasWikiEditorCommentary
-            ? language.encapsulate(capsule, 'withWikiCommentary')
-         : data.hasAnyCommentary
-            ? capsule
-            : null)),
+      title:
+        (data.onlyWikiEditorCommentary
+          ? language.$('misc.wikiCommentary')
+       : data.hasWikiEditorCommentary
+          ? language.$('misc.artistAndWikiWikiCommentary')
+       : data.hasAnyCommentary
+          ? language.$('misc.artistCommentary')
+          : null),
     }),
 };

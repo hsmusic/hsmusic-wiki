@@ -25,8 +25,8 @@ export default {
     motifNavLink:
       relation('linkMotifInParticularlyBoringManner', motif),
 
-    connectionsContentHeading:
-      relation('generateMotifConnectionsContentHeading', motif),
+    contentHeading:
+      relation('generateContentHeading'),
 
     derivesFromMotifLinks:
       motif.derivesFromMotifs
@@ -81,7 +81,7 @@ export default {
           html.tag('p',
             {[html.onlyIfContent]: true},
 
-            language.$('releaseInfo.derivesFromMotifs', {
+            language.$('connection.motif.motif.derives.inline', {
               [language.onlyIfOptions]: ['motifs'],
 
               motifs:
@@ -97,9 +97,9 @@ export default {
             ),
 
           html.tags([
-            relations.connectionsContentHeading.cloneWithSlots({
+            relations.contentHeading.cloneWithSlots({
               attributes: {id: 'derived-for-motifs'},
-              string: 'releaseInfo.motifsThatDeriveFromMotif',
+              title: language.$('connection.motif.motif.derived'),
             }),
 
             html.tag('ul',
@@ -110,14 +110,12 @@ export default {
           ]),
 
           html.tags([
-            relations.connectionsContentHeading.cloneWithSlots({
+            relations.contentHeading.cloneWithSlots({
               attributes: {id: 'featured-in-tracks'},
-              string: 'releaseInfo.tracksThatFeatureMotif',
+              title: 'connection.motif.track.featured',
             }),
 
-            relations.featuringTracksList.slots({
-              headingString: 'releaseInfo.tracksThatFeatureMotif',
-            }),
+            relations.featuringTracksList,
           ]),
         ],
 

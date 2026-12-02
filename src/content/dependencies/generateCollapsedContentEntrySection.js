@@ -1,7 +1,7 @@
 export default {
-  relations: (relation, entries, thing) => ({
-    contentContentHeading:
-      relation('generateContentContentHeading', thing),
+  relations: (relation, entries) => ({
+    contentHeading:
+      relation('generateContentHeading'),
 
     entries:
       entries
@@ -13,7 +13,7 @@ export default {
     string: {type: 'string'},
   },
 
-  generate: (relations, slots, {html}) =>
+  generate: (relations, slots, {html, language}) =>
     html.tag('details',
       {[html.onlyIfContent]: true},
 
@@ -22,14 +22,17 @@ export default {
         {'data-memorable-id': slots.id},
       ],
 
-      relations.contentContentHeading.slots({
-        attributes: [
-          slots.id && {id: slots.id},
-        ],
+      // The string slot is totally expected, but like... this element can get
+      // tested for blankness before slots are actually provided.
+      slots.string &&
+        relations.contentHeading.slots({
+          attributes: [
+            slots.id && {id: slots.id},
+          ],
 
-        string: slots.string,
-        summary: true,
-      }),
+          tag: 'summary',
+          title: language.$(slots.string),
+        }),
 
       relations.entries),
 };

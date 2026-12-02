@@ -3,12 +3,6 @@ import {sortMotifConnectionsChronologically} from '#sort';
 import {chunkByDivisions} from '#wiki-data';
 
 export default {
-  slots: {
-    headingString: {
-      type: 'string',
-    },
-  },
-
   sprawl: ({wikiInfo}) => ({
     divideMusicBy:
       wikiInfo.divideMusicBy,
@@ -62,13 +56,7 @@ export default {
         : relation('generateMotifConnectionList', query.undividedConnections, context)),
   }),
 
-  data: (query, _sprawl, _connections, _context) => ({
-    divisionNames:
-      query.divisions
-        .map(division => division.name),
-  }),
-
-  generate: (data, relations, slots, {html, language}) =>
+  generate: (relations, slots, {html, language}) =>
     relations.flatList ??
 
     html.tag('dl', {class: 'division-list'},
@@ -76,48 +64,23 @@ export default {
 
       language.encapsulate('trackList', listCapsule => [
         stitchArrays({
-          divisionName: data.divisionNames,
           divisionLink: relations.divisionLinks,
           connectionList: relations.dividedConnectionLists,
         }).map(({
-            divisionName,
             divisionLink,
             connectionList,
           }) => [
-            language.encapsulate(listCapsule, 'fromDivision', capsule =>
-              (slots.headingString
-                ? relations.contentHeading.cloneWithSlots({
-                    tag: 'dt',
-
-                    title:
-                      language.$(capsule, {division: divisionLink}),
-
-                    stickyTitle:
-                      language.$(slots.headingString, 'sticky.fromDivision',
-                        {division: divisionName}),
-                  })
-
-                : html.tag('dt',
-                    language.$(capsule, {division: divisionLink})))),
+            html.tag('dt',
+              language.$(listCapsule, 'fromDivision', {
+                division: divisionLink,
+              })),
 
             html.tag('dd', connectionList),
           ]),
 
         html.tags([
-          language.encapsulate(listCapsule, 'notFromDivision', capsule =>
-            (slots.headingString
-              ? relations.contentHeading.cloneWithSlots({
-                  tag: 'dt',
-
-                  title:
-                    language.$(capsule),
-
-                  stickyTitle:
-                    language.$(slots.headingString, 'sticky.notFromDivision'),
-                })
-
-              : html.tag('dt', {[html.onlyIfSiblings]: true},
-                  language.$(capsule)))),
+          html.tag('dt', {[html.onlyIfSiblings]: true},
+            language.$(listCapsule, 'notFromDivision')),
 
           html.tag('dd', {[html.onlyIfContent]: true},
             relations.undividedConnectionList),

@@ -235,6 +235,28 @@ count:
     many: ""
     other: "{INDEX}th"
 
+connection:
+  track.track.references: "References tracks:"
+  track.track.referenced: "Referenced by tracks:"
+
+  track.track.samples: "Samples tracks:"
+  track.track.sampled: "Sampled in tracks:"
+
+  motif.motif.derives.inline: "Derives from {MOTIFS}."
+  motif.motif.derived: "Derived for motifs:"
+
+  track.motif.features: "Features motifs:"
+  motif.track.featured: "Featured in tracks:"
+
+  flash.track.features: "Features tracks:"
+  track.flash.featured: "Featured in flashes:"
+
+  flash.track.previouslyFeatured: "Previously featured tracks:"
+  track.flash.previouslyFeatured: "Previously featured in flashes:"
+
+  artwork.artwork.references.inline: "References {ARTWORKS}."
+  artwork.artwork.referenced.inline: "Referenced by {ARTWORKS}."
+
 #
 # releaseInfo:
 #
@@ -315,74 +337,6 @@ releaseInfo:
     tooltip:
       differentName: "as {NAME}"
       differentName.onSingle: "{NAME}"
-
-  derivesFromMotifs: "Derives from {MOTIFS}."
-
-  tracksReferenced:
-    _: "Tracks that {TRACK} references:"
-    withoutName: "Tracks that this one references:"
-    sticky: "Tracks that this one references:"
-
-  tracksSampled:
-    _: "Tracks that {TRACK} samples:"
-    withoutName: "Tracks that this one samples:"
-    sticky: "Tracks that this one samples:"
-
-  tracksThatReference:
-    _: "Tracks that reference {TRACK}:"
-    withoutName: "Tracks that reference this one:"
-
-    sticky:
-      _: "Tracks that reference this one:"
-      fromDivision: "Tracks that reference this one — from {DIVISION}:"
-      notFromDivision: "Tracks that reference this one — from somewhere else:"
-
-  tracksThatSample:
-    _: "Tracks that sample {TRACK}:"
-    withoutName: "Tracks that sample this one:"
-
-    sticky:
-      _: "Tracks that sample this one:"
-      fromDivision: "Tracks that sample this one — from {DIVISION}:"
-      notFromDivision: "Tracks that sample this one — from somewhere else:"
-
-  motifsFeatured:
-    _: "Motifs that {TRACK} features:"
-    withoutName: "Motifs that this track features:"
-    sticky: "Motifs that this track features:"
-
-  tracksThatFeatureMotif:
-    _: "Tracks that feature '{MOTIF}':"
-    withoutName: "Tracks that feature this motif:"
-
-    sticky:
-      _: "Tracks that feature this motif:"
-      fromDivision: "Tracks that feature this motif — from {DIVISION}:"
-      notFromDivision: "Tracks that feature this motif — from somewhere else:"
-
-  motifsThatDeriveFromMotif:
-    _: "Motifs that derive from '{MOTIF}':"
-    withoutName: "Motifs that derive from this one:"
-    sticky: "Motifs that derive from this one:"
-
-  flashesThatFeature:
-    _: "Flashes that feature {TRACK}:"
-    withoutName: "Flashes that feature this track:"
-    sticky: "Flashes that feature this track:"
-
-  flashesThatPreviouslyFeatured:
-    _: "Flashes that previously featured {TRACK}:"
-    withoutName: "Flashes that previously featured this track:"
-    sticky: "Flashes that previously featured this track:"
-
-  referencesArtworks: "References {ARTWORKS}."
-  referencedByArtworks: "Referenced by {ARTWORKS}."
-
-  # Note that there's no sticky variant here,
-  # such as "Tracks that this flash features",
-  # because not all flashes are *called* flashes!
-  tracksFeatured: "Tracks that {FLASH} features:"
-  tracksPreviouslyFeatured: "Tracks that {FLASH} previously featured:"
 
   # Actions
 
@@ -470,7 +424,7 @@ releaseInfo:
       withSize: "{FILE} ({SIZE})"
 
   miscellaneousAdditionalFiles:
-    heading: "View or download additional files:"
+    heading: "Additional files:"
     entry.placeholderTitle: "Additional file"
 
     shortcut:
@@ -478,7 +432,7 @@ releaseInfo:
       link: "additional files"
 
   sheetMusicFiles:
-    heading: "Print or download sheet music files:"
+    heading: "Sheet music files:"
     entry.placeholderTitle: "Sheet music"
 
     shortcut:
@@ -486,7 +440,7 @@ releaseInfo:
       link: "sheet music files"
 
   midiProjectFiles:
-    heading: "Download MIDI & project files:"
+    heading: "MIDI & project files:"
     entry.placeholderTitle: "MIDI or project file"
 
     shortcut:
@@ -635,67 +589,54 @@ misc:
     flashArt: "flash art"
     wikiBanner: "wiki banner"
 
-  # artistCommentary:
+  artistCommentary: "Artist commentary:"
+  artistAndWikiCommentary: "Artist and wiki commentary:"
+  wikiCommentary: "Wiki commentary:"
 
-  artistCommentary:
-    _: "Artist commentary for {THING}:"
-    withoutName: "Artist commentary:"
-    sticky: "Artist commentary:"
+  artistCommentary.entry:
+    title:
+      withArtists: "{ARTISTS} ✑"
+      withArtists.withAccent: "{ARTISTS} ✑ {ACCENT}"
+      withArtists.withAccent.wikiEditor: "{ARTISTS}: {ACCENT}"
+      accent.withAnnotation: "{ANNOTATION}"
+      withAnnotation: "{ANNOTATION}"
 
-    withWikiCommentary:
-      _: "Artist and wiki commentary for {THING}:"
-      withoutName: "Artist and wiki commentary:"
-      sticky: "Artist and wiki commentary:"
+      date: "{DATE}"
+      date.range: "{DATE_RANGE}"
 
-    onlyWikiCommentary:
-      _: "Wiki commentary for {THING}:"
-      withoutName: "Wiki commentary:"
-      sticky: "Wiki commentary:"
+      date.accessed: "accessed {DATE}"
+      date.captured: "captured {DATE}"
 
-    entry:
-      title:
-        withArtists: "{ARTISTS} ✑"
-        withArtists.withAccent: "{ARTISTS} ✑ {ACCENT}"
-        withArtists.withAccent.wikiEditor: "{ARTISTS}: {ACCENT}"
-        accent.withAnnotation: "{ANNOTATION}"
-        withAnnotation: "{ANNOTATION}"
+      date.around: "around {DATE}"
+      date.around.range: "around {DATE_RANGE}"
 
-        date: "{DATE}"
-        date.range: "{DATE_RANGE}"
+      date.sometime.range: "sometime {DATE_RANGE}"
+      date.throughout.range: "throughout {DATE_RANGE}"
 
-        date.accessed: "accessed {DATE}"
-        date.captured: "captured {DATE}"
+      date.sameDayAsAlbum: "same date as this album"
+      date.sameDayAsSingle: "same date as this single"
+      date.sameDayAsTrack: "same date as this track"
+      date.sameDayAsFlash: "same date as this flash"
 
-        date.around: "around {DATE}"
-        date.around.range: "around {DATE_RANGE}"
+      date.relativeTo:
+        _: "with respect to {THING} —"
+        album: "this album"
+        single: "this single"
+        track: "this track"
+        flash: "this flash"
 
-        date.sometime.range: "sometime {DATE_RANGE}"
-        date.throughout.range: "throughout {DATE_RANGE}"
+  artistCommentary.info:
+    fromMainRelease: >-
+      The following commentary is properly placed on this track's main release, {ALBUM}.
 
-        date.sameDayAsAlbum: "same date as this album"
-        date.sameDayAsSingle: "same date as this single"
-        date.sameDayAsTrack: "same date as this track"
-        date.sameDayAsFlash: "same date as this flash"
+    fromMainRelease.namedDifferently: >-
+      The following commentary is properly placed on this track's main release, {ALBUM}, where it's named {NAME}.
 
-        date.relativeTo:
-          _: "with respect to {THING} —"
-          album: "this album"
-          single: "this single"
-          track: "this track"
-          flash: "this flash"
+    forArtistCommentary: >-
+      For artist commentary, check out: {ALBUMS}.
 
-    info:
-      fromMainRelease: >-
-        The following commentary is properly placed on this track's main release, {ALBUM}.
-
-      fromMainRelease.namedDifferently: >-
-        The following commentary is properly placed on this track's main release, {ALBUM}, where it's named {NAME}.
-
-      forArtistCommentary: >-
-        For artist commentary, check out: {ALBUMS}.
-
-      forAdditionalArtistCommentary: >-
-        For more commentary, see also: {ALBUMS}.
+    forAdditionalArtistCommentary: >-
+      For more commentary, see also: {ALBUMS}.
 
   artistCredit:
     withNormalArtists: >-
@@ -768,15 +709,7 @@ misc:
         trackContribution: "track contribution"
         wallpaperArt: "wallpaper art"
 
-  creditingSources:
-    _: "{CUE} for {THING}:"
-    withoutName: "{CUE}:"
-
-    collapsed: "{CUE} for {THING}…"
-    withoutName.collapsed: "{CUE}…"
-
-    cue: "Crediting sources"
-    sticky: "Crediting sources:"
+  creditingSources: "Crediting sources:"
 
   downloadLayoutMedia:
     withWallpaper: >-
@@ -1087,15 +1020,7 @@ misc:
       group: "Groups"
       track: "Tracks"
 
-  referencingSources:
-    _: "{CUE} for {THING}:"
-    withoutName: "{CUE}:"
-
-    collapsed: "{CUE} for {THING}…"
-    withoutName.collapsed: "{CUE}…"
-
-    cue: "Referencing sources"
-    sticky: "Referencing sources:"
+  referencingSources: "Referencing sources:"
 
   # skippers:
   #

@@ -494,16 +494,16 @@
 }
 
 @layer construction {
-  summary:has(.cue) {
+  .content-heading:is(summary) {
     list-style-type: none;
 
-    .cue {
+    .content-heading-main-title {
       display: inline-flex;
     }
 
-    .cue::after {
+    .content-heading-main-title::after {
       content: "";
-      padding-left: 0.5ch;
+      padding-left: 0.75ch;
       display: list-item;
       list-style-position: inside;
     }
@@ -541,33 +541,23 @@
     }
   }
 
-  summary.content-heading .cue {
-    color: var(--primary-color);
+  .content-heading:is(summary) {
+    .content-heading-main-title::after {
+      list-style-type: disclosure-closed;
+    }
+
+    .content-heading-main-title:where(details[open] > summary *)::after {
+      list-style-type: disclosure-open;
+    }
+
+    .content-heading-main-title:hover {
+      text-decoration: underline;
+      text-decoration-color: white !important;
+    }
   }
 
-  summary.content-heading .cue::after {
-    list-style-type: disclosure-closed;
-  }
-
-  details[open] > summary.content-heading .cue::after {
-    list-style-type: disclosure-open;
-  }
-
-  summary.content-heading > span:hover {
-    text-decoration: none !important;
-  }
-
-  summary.content-heading > span:hover .cue {
-    text-decoration: underline;
-    text-decoration-style: wavy;
-  }
-
-  summary .when-open {
+  details:not([open]) > summary .when-open {
     display: none;
-  }
-
-  details[open] > summary .when-open {
-    display: unset;
   }
 
   details[open] > summary .when-collapsed {

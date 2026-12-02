@@ -1,5 +1,8 @@
 export default {
   relations: (relation, contributions, formatText) => ({
+    contentHeading:
+      relation('generateContentHeading'),
+
     contributionLinks:
       contributions
         .map(contrib => relation('linkContribution', contrib)),
@@ -37,10 +40,10 @@ export default {
     }
 
     return html.tags([
-      html.tag('p',
-        {[html.onlyIfSiblings]: true},
-        slots.attributes,
-        slots.title),
+      relations.contentHeading.slots({
+        attributes: slots.attributes,
+        title: slots.title,
+      }),
 
       html.tag('ul',
         {[html.onlyIfContent]: true},

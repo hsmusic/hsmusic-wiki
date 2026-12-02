@@ -79,9 +79,6 @@ export default {
     contentHeading:
       relation('generateContentHeading'),
 
-    connectionsContentHeading:
-      relation('generateTrackConnectionsContentHeading', track),
-
     name:
       relation('generateName', track),
 
@@ -146,14 +143,10 @@ export default {
       relation('generateTrackArtistCommentarySection', track),
 
     creditingSourcesSection:
-      relation('generateCollapsedContentEntrySection',
-        track.creditingSources,
-        track),
+      relation('generateCollapsedContentEntrySection', track.creditingSources),
 
     referencingSourcesSection:
-      relation('generateCollapsedContentEntrySection',
-        track.referencingSources,
-        track),
+      relation('generateCollapsedContentEntrySection', track.referencingSources),
   }),
 
   data: (query, track) => ({
@@ -291,70 +284,63 @@ export default {
           }),
 
           html.tags([
-            relations.connectionsContentHeading.cloneWithSlots({
+            relations.contentHeading.cloneWithSlots({
               attributes: {id: 'references'},
-              string: 'releaseInfo.tracksReferenced',
+              title: language.$('connection.track.track.references'),
             }),
 
             relations.referencedTracksList,
           ]),
 
           html.tags([
-            relations.connectionsContentHeading.cloneWithSlots({
+            relations.contentHeading.cloneWithSlots({
               attributes: {id: 'samples'},
-              string: 'releaseInfo.tracksSampled',
+              title: language.$('connection.track.track.samples'),
             }),
 
             relations.sampledTracksList,
           ]),
 
           html.tags([
-            language.encapsulate('releaseInfo.motifsFeatured', capsule =>
-              relations.connectionsContentHeading.cloneWithSlots({
-                attributes: {id: 'features-motifs'},
-                string: capsule,
-              })),
+            relations.contentHeading.cloneWithSlots({
+              attributes: {id: 'features-motifs'},
+              title: language.$('connection.track.motif.features'),
+            }),
 
             relations.featuredMotifsList,
           ]),
 
-          language.encapsulate('releaseInfo.tracksThatReference', capsule =>
-            html.tags([
-              relations.connectionsContentHeading.cloneWithSlots({
-                attributes: {id: 'referenced-by'},
-                string: capsule,
-              }),
+          html.tags([
+            relations.contentHeading.cloneWithSlots({
+              attributes: {id: 'referenced-by'},
+              title: language.$('connection.track.track.referenced'),
+            }),
 
-              relations.referencedByTracksList.slots({
-                headingString: capsule,
-              }),
-            ])),
-
-          language.encapsulate('releaseInfo.tracksThatSample', capsule =>
-            html.tags([
-              relations.connectionsContentHeading.cloneWithSlots({
-                attributes: {id: 'sampled-by'},
-                string: capsule,
-              }),
-
-              relations.sampledByTracksList.slots({
-                headingString: capsule,
-              }),
-            ])),
+            relations.referencedByTracksList,
+          ]),
 
           html.tags([
-            relations.connectionsContentHeading.cloneWithSlots({
+            relations.contentHeading.cloneWithSlots({
+              attributes: {id: 'sampled-by'},
+              title: language.$('connection.track.track.sampled'),
+            }),
+
+            relations.sampledByTracksList,
+          ]),
+
+          html.tags([
+            relations.contentHeading.cloneWithSlots({
               attributes: {id: 'featured-in'},
-              string: 'releaseInfo.flashesThatFeature',
+              title: language.$('connection.track.flash.featured'),
             }),
 
             relations.flashesThatFeatureList,
           ]),
 
           html.tags([
-            relations.connectionsContentHeading.cloneWithSlots({
+            relations.contentHeading.cloneWithSlots({
               attributes: {id: 'previously-featured-in'},
-              string: 'releaseInfo.flashesThatPreviouslyFeatured',
+              title: language.$('connection.track.flash.previouslyFeatured'),
             }),
 
             relations.flashesThatPreviouslyFeaturedList,

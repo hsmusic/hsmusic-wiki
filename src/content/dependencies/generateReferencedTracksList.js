@@ -1,6 +1,6 @@
 export default {
   relations: (relation, track) => ({
-   trackList:
+    trackList:
       relation('generateNearbyTrackList', track.referencedTracks, track),
   }),
 

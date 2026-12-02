@@ -65,9 +65,7 @@ export default {
         .map(entry => relation('generateContentEntry', entry)),
 
     creditingSourcesSection:
-      relation('generateCollapsedContentEntrySection',
-        album.creditingSources,
-        album),
+      relation('generateCollapsedContentEntrySection', album.creditingSources),
   }),
 
   data: (album) => ({
