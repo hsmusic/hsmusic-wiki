@@ -1933,7 +1933,6 @@ export function template(description) {
 export class Template {
   #description = {};
   #slotValues = {};
-  #cachedContent = undefined;
 
   constructor(description) {
     if (!description[Stationery.validated]) {
@@ -2175,18 +2174,7 @@ export class Template {
     }
 
     if (!dry) {
-      let changedAny = false;
-
-      for (const [name, newValue] of Object.entries(slotNamesToValues)) {
-        if (newValue !== this.#slotValues[name]) {
-          changedAny = true;
-          this.#slotValues[name] = newValue;
-        }
-      }
-
-      if (changedAny) {
-        this.#cachedContent = undefined;
-      }
+      Object.assign(this.#slotValues, slotNamesToValues);
     }
   }
 
@@ -2390,26 +2378,18 @@ export class Template {
   }
 
   get content() {
-    // This value starts as undefined and is reset to undefined when
-    // slot values change.
-    if (this.#cachedContent !== undefined) {
-      return this.#cachedContent;
-    }
-
     // No shadow passed so all values are taken from the template's regularly
     // provided slots, and all mutable values get cloned before going into
     // the content() function. (That's the point of marking them mutable!)
     const slots = this.#getReadySlotValues();
 
     try {
-      this.#cachedContent = this.description.content(slots)
+      return this.description.content(slots);
     } catch (caughtError) {
       throw new Error(
         `Error in content of ${inspect(this, {compact: true})}`,
         {cause: caughtError});
     }
-
-    return this.#cachedContent;
   }
 
   set description(_value) {
