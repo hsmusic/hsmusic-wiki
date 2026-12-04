@@ -2456,8 +2456,7 @@ export function flattenThingLayoutToDocumentOrder(layout) {
     case documentModes.headerAndEntries: {
       const entryIndices =
         layout.entryThings
-          .map(thing => thing[Thing.yamlSourceDocumentPlacement][2])
-          .map(index => index + 1);
+          .map(thing => thing[Thing.yamlSourceDocumentPlacement][2]);
 
       if (layout.headerThing) {
         return [0, ...entryIndices];
