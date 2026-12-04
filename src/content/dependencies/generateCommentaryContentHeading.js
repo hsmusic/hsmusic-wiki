@@ -34,7 +34,7 @@ export default {
         (data.onlyWikiEditorCommentary
           ? language.$('misc.wikiCommentary')
        : data.hasWikiEditorCommentary
-          ? language.$('misc.artistAndWikiWikiCommentary')
+          ? language.$('misc.artistAndWikiCommentary')
        : data.hasAnyCommentary
           ? language.$('misc.artistCommentary')
           : null),
