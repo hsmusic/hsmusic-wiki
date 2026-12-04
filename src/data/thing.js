@@ -27,7 +27,7 @@ export default class Thing extends CacheableObject {
   static yamlSourceFilename = Symbol.for('Thing.yamlSourceFilename');
   static yamlSourceLineNumber = Symbol.for('Thing.yamlSourceLineNumber');
   static yamlSourceDocument = Symbol.for('Thing.yamlSourceDocument');
-  static yamlSourceDocumentNumber = Symbol.for('Thing.yamlSourceDocument');
+  static yamlSourceDocumentNumber = Symbol.for('Thing.yamlSourceDocumentNumber');
   static yamlSourceDocumentPlacement = Symbol.for('Thing.yamlSourceDocumentPlacement');
 
   [Symbol.for('Thing.yamlSourceFilename')] = null;
