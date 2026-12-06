@@ -91,8 +91,13 @@ export default {
 
             if (data.showAlbum === 'on vgm release line') {
               workingCapsule += '.vgmTrackReleased';
-              workingOptions.year = relations.datetimestamp.slot('style', 'year');
               workingOptions.album = relations.albumLink;
+
+              if (html.isBlank(relations.datetimestamp)) {
+                workingCapsule += '.dateless';
+              } else {
+                workingOptions.year = relations.datetimestamp.slot('style', 'year');
+              }
             } else if (data.dateStyle === 'released') {
               workingCapsule += '.released';
               workingOptions.date = language.formatDate(data.date);

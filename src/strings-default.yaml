@@ -291,6 +291,7 @@ releaseInfo:
   albumReleased: "Album released {DATE}."
   trackReleased: "Track released {DATE}."
   vgmTrackReleased: "From {ALBUM} ({YEAR})."
+  vgmTrackReleased.dateless: "From {ALBUM}."
 
   posted: "Posted {DATE}."
   albumPosted: "Album posted {DATE}."
