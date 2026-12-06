@@ -1548,21 +1548,8 @@ export async function loadYAMLDocumentsFromFile(file, {dataPath}) {
     throw new Error(`Failed to read data file`, {cause: caughtError});
   }
 
-  const splitDocuments =
-    Array.from(splitDocumentsInYAMLSourceText(contents));
-
-  const adjustForBlankDocumentsAtStart =
-    splitDocuments.findIndex(sd => {
-      try {
-        const result = yaml.load(sd.text);
-        if (result === null) return false;
-        if (result === undefined) return false;
-        return true;
-      } catch {
-        // It's invalid, so it's... probably trying... to represent SOMETHING.
-        return true;
-      }
-    });
+  const splitResult = Array.from(splitDocumentsInYAMLSourceText(contents));
+  const splitDocuments = splitResult.slice(0, -1);
 
   let documents;
   try {
@@ -1575,33 +1562,15 @@ export async function loadYAMLDocumentsFromFile(file, {dataPath}) {
     message: `Found blank documents - check for extra '${colors.cyan(`---`)}'`,
   });
 
-  const readyDocuments =
-    documents
-      .map((doc, index) => ({
-        ...doc,
-
-        [Thing.yamlSourceFilename]:
-          path.relative(dataPath, file)
-            .split(path.sep)
-            .join(path.posix.sep),
-
-        [Thing.yamlSourceLineNumber]:
-          splitDocuments[adjustForBlankDocumentsAtStart + index].lineNumber,
-
-        [Thing.yamlSourceDocument]: doc,
-        [Thing.yamlSourceDocumentNumber]:
-          adjustForBlankDocumentsAtStart + index,
-      }));
-
   const filteredDocuments =
-    readyDocuments
-      .filter(doc => doc !== null);
+    documents
+      .filter(doc => doc !== null && doc !== undefined);
 
   if (filteredDocuments.length !== documents.length) {
     const blankIndexRangeInfo =
       documents
         .map((doc, index) => [doc, index])
-        .filter(([doc]) => doc === null)
+        .filter(([doc]) => doc === null || doc === undefined)
         .map(([doc, index]) => index)
         .reduce((accumulator, index) => {
           if (accumulator.length === 0) {
@@ -1648,7 +1617,24 @@ export async function loadYAMLDocumentsFromFile(file, {dataPath}) {
     }
   }
 
-  return {result: filteredDocuments, aggregate};
+  const readyDocuments =
+    filteredDocuments.map((doc, index) => ({
+      ...doc,
+
+      [Thing.yamlSourceFilename]:
+        path.relative(dataPath, file)
+          .split(path.sep)
+          .join(path.posix.sep),
+
+      [Thing.yamlSourceLineNumber]:
+        splitDocuments[index].lineNumber,
+
+      [Thing.yamlSourceDocument]: doc,
+      [Thing.yamlSourceDocumentNumber]:
+        index,
+    }));
+
+  return {result: readyDocuments, aggregate};
 }
 
 // Mapping from dataStep (spec) object each to a sub-map, from thing class to
@@ -1745,6 +1731,9 @@ export function processThingsFromDataStep(documents, dataStep) {
       if (documents.length > 1)
         throw new Error(`Only expected one document to be present, got ${documents.length}`);
 
+      if (empty(documents))
+        throw new Error(`Expected a document, this file is empty`);
+
       const {result, aggregate} =
         processDocument(documents[0], dataStep.documentThing);
 
@@ -1765,8 +1754,7 @@ export function processThingsFromDataStep(documents, dataStep) {
     }
 
     case documentModes.headerAndEntries: {
-      const headerDocument = documents[0];
-      const entryDocuments = documents.slice(1).filter(Boolean);
+      const [headerDocument, ...entryDocuments] = documents;
 
       if (!headerDocument)
         throw new Error(`Missing header document (empty file or erroneously starting with "---"?)`);
@@ -2472,60 +2460,83 @@ export function flattenThingLayoutToDocumentOrder(layout) {
 }
 
 export function* splitDocumentsInYAMLSourceText(sourceText) {
-  // Not multiline!
-  const dividerRegex = /(?:\r\n|\n|^)-{3,} *(?:\r\n|\n|$)/g;
+  let countRN = 0;
+  let countN = 0;
 
-  let previousDivider = '';
+  let countDividerLength = new Map();
+
   let lineNumber = 1;
 
-  while (true) {
-    const {lastIndex} = dividerRegex;
-    const match = dividerRegex.exec(sourceText);
-    if (match) {
-      const nextDivider = match[0];
-      const text = sourceText.slice(lastIndex, match.index);
+  let index = 0;
+  let lastIndex = 0;
+  let previousDivider = '';
 
-      yield {
-        previousDivider,
-        nextDivider,
-        lineNumber,
-        text,
-      };
+  const dividerRegex = /^(\r\n|\n)?(-{3,}) *(\r\n|\n|$)/;
 
-      previousDivider = nextDivider;
-      lineNumber += text.split(/\r\n|\n/).length + 1;
-    } else {
-      const nextDivider = '';
-      const lineBreak = previousDivider.match(/\r?\n/)?.[0] ?? '';
-      const text = sourceText.slice(lastIndex).replace(/(?<!\n)$/, lineBreak);
-
-      yield {
-        previousDivider,
-        nextDivider,
-        lineNumber,
-        text,
-      };
-
-      return;
+  while (index < sourceText.length) {
+    if (index >= 1 && sourceText[index] !== '\n') {
+      index++;
+      continue;
     }
+
+    const match = sourceText.slice(index).match(dividerRegex);
+    if (!match) {
+      index++;
+      continue;
+    }
+
+    if (match[1] === '\r\n') countRN++;
+    if (match[1] === '\n') countN++;
+    if (match[3] === '\r\n') countRN++;
+    if (match[3] === '\n') countN++;
+
+    if (countDividerLength.has(match[2].length)) {
+      countDividerLength.set(match[2].length,
+        countDividerLength.get(match[2].length) + 1);
+    } else {
+      countDividerLength.set(match[2].length, 1);
+    }
+
+    const text = sourceText.slice(lastIndex, index);
+
+    yield {
+      lineNumber,
+      text,
+    };
+
+    lineNumber += text.split(/\r\n|\n/).length + 1;
+    index += match[0].length;
+    lastIndex = index;
   }
+
+  const lineBreak = (countRN > countN ? '\r\n' : '\n');
+  const text = sourceText.slice(lastIndex).replace(/(?<!\n)$/, lineBreak);
+
+  yield {
+    lineNumber,
+    text,
+  };
+
+  const dividerLength =
+    Array.from(countDividerLength.entries())
+      .sort(([length1, count1], [length2, count2]) => count1 - count2)
+      .map(([length, count]) => length)
+      .at(-1);
+
+  yield {
+    divider: lineBreak + '-'.repeat(dividerLength) + lineBreak,
+    seenDividerLengths: unique(countDividerLength.keys()).sort(),
+    lineBreak,
+  };
 }
 
-export function recombineDocumentsIntoYAMLSourceText(documents) {
-  const dividers =
-    unique(
-      documents
-        .flatMap(d => [d.previousDivider, d.nextDivider])
-        .filter(Boolean));
-
-  const divider = dividers[0];
-
-  if (dividers.length > 1) {
-    // TODO: Accommodate mixed dividers as best as we can lol
-    logWarn`Found multiple dividers in this file, using only ${divider}`;
-  }
-
+export function recombineDocumentsIntoYAMLSourceText(documents, dividerInfo) {
   let sourceText = '';
+
+  const {divider} = dividerInfo;
+  if (dividerInfo.seenDividerLengths.length >= 2) {
+    logWarn`Found multiple dividers in this file, using only ${divider.trim()}`;
+  }
 
   for (const document of documents) {
     if (sourceText) {
@@ -2535,12 +2546,18 @@ export function recombineDocumentsIntoYAMLSourceText(documents) {
     sourceText += document.text;
   }
 
+  // That's \n or \r\n really.
+  if (!sourceText.endsWith('\n')) {
+    sourceText += dividerInfo.lineBreak;
+  }
+
   return sourceText;
 }
 
 export function reorderDocumentsInYAMLSourceText(sourceText, order) {
-  const sourceDocuments =
-    Array.from(splitDocumentsInYAMLSourceText(sourceText));
+  const splitResult = Array.from(splitDocumentsInYAMLSourceText(sourceText));
+  const sourceDocuments = splitResult.slice(0, -1);
+  const dividerInfo = splitResult.at(-1);
 
   if (unique(order).length !== order.length) {
     const duplicates =
@@ -2561,7 +2578,7 @@ export function reorderDocumentsInYAMLSourceText(sourceText, order) {
     throw new Error(`Refusing to reorder, given order is longer than list of source documents`);
   }
 
-  if (order.toSorted().some((n, i, a) => i >= 1 && a[i - 1] !== n - 1)) {
+  if (order.toSorted((a, b) => a - b).some((n, i, a) => i >= 1 && a[i - 1] !== n - 1)) {
     throw new Error(`Refusing to reorder, given order doesn't map every original position to a new position`);
   }
 
@@ -2570,5 +2587,5 @@ export function reorderDocumentsInYAMLSourceText(sourceText, order) {
       order,
       sourceIndex => sourceDocuments[sourceIndex]);
 
-  return recombineDocumentsIntoYAMLSourceText(sortedDocuments);
+  return recombineDocumentsIntoYAMLSourceText(sortedDocuments, dividerInfo);
 }
