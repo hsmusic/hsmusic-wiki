@@ -2542,6 +2542,29 @@ export function reorderDocumentsInYAMLSourceText(sourceText, order) {
   const sourceDocuments =
     Array.from(splitDocumentsInYAMLSourceText(sourceText));
 
+  if (unique(order).length !== order.length) {
+    const duplicates =
+      order.filter((n, i, a) =>
+        a.slice(0, i).includes(n) ||
+        a.slice(i + 1).includes(n));
+
+    throw new Error(
+      `Refusing to reorder, given order contains duplicate references to the same document ` +
+      `(positions ${duplicates.join(', ')})`);
+  }
+
+  if (order.length < sourceDocuments.length) {
+    throw new Error(`Refusing to reorder, given order is shorter than list of source documents`);
+  }
+
+  if (order.length > sourceDocuments.length) {
+    throw new Error(`Refusing to reorder, given order is longer than list of source documents`);
+  }
+
+  if (order.toSorted().some((n, i, a) => i >= 1 && a[i - 1] !== n - 1)) {
+    throw new Error(`Refusing to reorder, given order doesn't map every original position to a new position`);
+  }
+
   const sortedDocuments =
     Array.from(
       order,

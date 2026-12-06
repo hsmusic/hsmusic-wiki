@@ -232,7 +232,7 @@ export class DocumentSortingRule extends ThingSortingRule {
       }
 
       if (anyRulesHadEffect) {
-        changes.set(pathOnSystem, currLayout);
+        changes.set(pathOnSystem, {pathInYAML, newLayout: currLayout});
         anyFilesChanged = true;
       }
     }
@@ -241,15 +241,19 @@ export class DocumentSortingRule extends ThingSortingRule {
       return;
     }
 
-    for (const [pathOnSystem, newLayout] of changes) {
+    for (const [pathOnSystem, {pathInYAML, newLayout}] of changes) {
       const newOrder = flattenThingLayoutToDocumentOrder(newLayout);
-      changes.set(pathOnSystem, newOrder);
+      changes.set(pathOnSystem, {pathInYAML, newOrder});
     }
 
-    for (const [pathOnSystem, newOrder] of changes) {
-      const oldSourceText = await readFile(pathOnSystem, 'utf8');
-      const newSourceText = reorderDocumentsInYAMLSourceText(oldSourceText, newOrder);
-      await writeFile(pathOnSystem, newSourceText);
+    for (const [pathOnSystem, {pathInYAML, newOrder}] of changes) {
+      try {
+        const oldSourceText = await readFile(pathOnSystem, 'utf8');
+        const newSourceText = reorderDocumentsInYAMLSourceText(oldSourceText, newOrder);
+        await writeFile(pathOnSystem, newSourceText);
+      } catch (caughtError) {
+        yield {path: pathInYAML, errored: true, error: caughtError};
+      }
     }
   }
 
