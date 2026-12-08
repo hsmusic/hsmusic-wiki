@@ -544,9 +544,17 @@
       list-style-type: disclosure-open;
     }
 
-    .content-heading-main-title:hover {
+    .content-heading-main-title {
+      cursor: default;
+    }
+
+    .content-heading-main-title span {
+      cursor: pointer;
+    }
+
+    .content-heading-main-title span:hover {
       text-decoration: underline;
-      text-decoration-color: white !important;
+      text-decoration-color: var(--primary-color) !important;
     }
   }
 

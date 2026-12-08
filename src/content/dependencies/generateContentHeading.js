@@ -46,7 +46,7 @@ export default {
       [
         html.tag('span', {class: 'content-heading-main-title'},
           {[html.onlyIfContent]: true},
-          slots.title),
+          html.tag('span', slots.title)),
 
         html.tag('template', {class: 'content-heading-sticky-title'},
           {[html.onlyIfContent]: true},

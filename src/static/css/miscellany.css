@@ -480,7 +480,11 @@
 }
 
 @layer interaction {
-  summary > span:hover:not(:has(.has-visible-tooltip, .hoverable:hover)) {
+  summary:not(.content-heading) > span {
+    cursor: pointer;
+  }
+
+  summary:not(.content-heading) > span:hover:not(:has(.has-visible-tooltip, .hoverable:hover)) {
     cursor: pointer;
     text-decoration: underline;
     text-decoration-color: var(--primary-color);
