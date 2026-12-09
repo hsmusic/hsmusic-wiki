@@ -72,6 +72,7 @@ export const info = {
   failedString: null,
 
   noResultsString: null,
+  manyResultsString: null,
   currentResultString: null,
   endSearchString: null,
 
@@ -149,6 +150,8 @@ export const info = {
   },
 
   settings: {
+    maxUnfilteredResults: 180,
+
     stoppedTypingDelay: 800,
     stoppedScrollingDelay: 200,
 
@@ -215,6 +218,9 @@ export function getPageReferences() {
 
   info.noResultsString =
     findString('no-results');
+
+  info.manyResultsString =
+    findString('many-results');
 
   info.backString =
     findString('back');
@@ -960,19 +966,17 @@ function showSidebarSearchResults(results) {
   info.searchSidebarColumn.classList.add('search-showing-results');
 
   let filterType = session.activeFilterType;
-  let shownAnyResults =
+  let shownResults =
     fillResultElements(results, {filterType: session.activeFilterType});
 
   showFilterElements(results);
 
-  if (!shownAnyResults && filterType) {
-    shownAnyResults = toggleSidebarSearchFilter(filterType);
+  if (!shownResults && filterType) {
+    shownResults = toggleSidebarSearchFilter(filterType);
     filterType = null;
   }
 
-  if (shownAnyResults) {
-    info.resultsContainer.classList.add('has-results');
-
+  if (shownResults) {
     showContextControls();
     scrollSearchResultsToTop();
 
@@ -980,16 +984,23 @@ function showSidebarSearchResults(results) {
     cssProp(info.endSearchLine, 'display', 'block');
 
     tidySidebarSearchColumn();
-  } else {
-    info.resultsContainer.classList.remove('has-results');
-
-    const p = document.createElement('p');
-    p.classList.add('wiki-search-no-results');
-    p.appendChild(templateContent(info.noResultsString));
-    info.results.appendChild(p);
   }
 
   restoreSidebarSearchResultsScrollOffset();
+}
+
+function showManyResultsMessage() {
+  const p = document.createElement('p');
+  p.classList.add('wiki-search-many-results');
+  p.appendChild(templateContent(info.manyResultsString));
+  info.results.appendChild(p);
+}
+
+function showNoResultsMessage() {
+  const p = document.createElement('p');
+  p.classList.add('wiki-search-no-results');
+  p.appendChild(templateContent(info.noResultsString));
+  info.results.appendChild(p);
 }
 
 function tidyResults(results) {
@@ -1009,6 +1020,8 @@ function tidyResults(results) {
 function fillResultElements(results, {
   filterType = null,
 } = {}) {
+  const {settings} = info;
+
   const tidiedResults = tidyResults(results);
 
   let filteredResults = tidiedResults;
@@ -1058,7 +1071,15 @@ function fillResultElements(results, {
   cssProp(info.resultsContainer, 'display', 'block');
 
   if (empty(filteredResults)) {
+    showNoResultsMessage();
     return false;
+  }
+
+  if (filterType === null) {
+    if (filteredResults.length >= settings.maxUnfilteredResults) {
+      showManyResultsMessage();
+      return 'too many unfiltered';
+    }
   }
 
   let previousReferenceType = null;
@@ -1128,7 +1149,7 @@ function fillResultElements(results, {
     previousDivision = result.division;
   }
 
-  return true;
+  return filteredResults.length;
 }
 
 function showFilterElements(results) {
@@ -1731,7 +1752,7 @@ function toggleSidebarSearchFilter(toggleType) {
 
   if (!toggleType) return null;
 
-  let shownAnyResults = null;
+  let shownResults = null;
 
   forEachFilter((type, filterLink) => {
     if (type === toggleType) {
@@ -1743,7 +1764,7 @@ function toggleSidebarSearchFilter(toggleType) {
       }
 
       if (session.activeQueryResults) {
-        shownAnyResults =
+        shownResults =
           fillResultElements(session.activeQueryResults, {filterType});
       }
 
@@ -1753,7 +1774,7 @@ function toggleSidebarSearchFilter(toggleType) {
     }
   });
 
-  return shownAnyResults;
+  return shownResults;
 }
 
 function restoreSidebarSearchColumn() {

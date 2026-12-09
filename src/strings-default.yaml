@@ -994,6 +994,10 @@ misc:
       No results for this query, sorry!
       Check spelling and use complete words.
 
+    manyResults:
+      "There are a lot of results for this search.
+      Please\u00A0choose a category above to see results."
+
     back: "Return to: {PAGE}"
 
     fromDivision: "From {DIVISION}:"

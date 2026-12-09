@@ -180,12 +180,18 @@
   }
 }
 
-/* "Failed to search" and "no results" info */
+/* "Failed to search", "no results" and "many results" info */
 
 @layer layout {
-  .wiki-search-failed-container,
-  .wiki-search-no-results {
+  .wiki-search-no-results,
+  .wiki-search-many-results {
     padding: 2px 3px 4px 6px;
+    margin: 0.5em 0;
+  }
+
+  .wiki-search-failed-container {
+    padding: 2px 3px 4px 6px;
+    margin: 0.75em 0;
   }
 
   .wiki-search-failed-container p {
@@ -200,7 +206,8 @@
 }
 
 @layer interaction {
-  .wiki-search-no-results {
+  .wiki-search-no-results,
+  .wiki-search-many-results {
     cursor: default;
   }
 }
@@ -391,41 +398,42 @@
 }
 
 @layer interaction {
-  .wiki-search-results-container.has-results::before,
-  .wiki-search-results-container.has-results::after {
-    content: "";
-    display: block;
-    position: sticky;
-    pointer-events: none;
-    z-index: 1;
-  }
+  .wiki-search-results-container:has(.wiki-search-result) {
+    &::before, &::after {
+      content: "";
+      display: block;
+      position: sticky;
+      pointer-events: none;
+      z-index: 1;
+    }
 
-  .wiki-search-results-container.has-results .wiki-search-result:hover {
-    z-index: 2;
-  }
+    .wiki-search-result:hover {
+      z-index: 2;
+    }
 
-  /* Shadow along top edge */
+    /* Shadow along top edge */
 
-  .wiki-search-results-container.has-results > :first-child {
-    margin-top: -4px;
-  }
+    > :first-child {
+      margin-top: -4px;
+    }
 
-  .wiki-search-results-container.has-results::before {
-    height: 12px; top: -2px;
-    background: linear-gradient(to bottom, black, black 20%, transparent);
-    opacity: 0.7;
-  }
+    &::before {
+      height: 12px; top: -2px;
+      background: linear-gradient(to bottom, black, black 20%, transparent);
+      opacity: 0.7;
+    }
 
-  /* Shadow along bottom edge */
+    /* Shadow along bottom edge */
 
-  .wiki-search-results-container.has-results > :last-child {
-    margin-bottom: -10px;
-  }
+    > :last-child {
+      margin-bottom: -10px;
+    }
 
-  .wiki-search-results-container.has-results::after {
-    height: 16px; bottom: -2px;
-    background: linear-gradient(to top, black, black 30%, transparent);
-    opacity: 0.6;
+    &::after {
+      height: 16px; bottom: -2px;
+      background: linear-gradient(to top, black, black 30%, transparent);
+      opacity: 0.6;
+    }
   }
 }
 
