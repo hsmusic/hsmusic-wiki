@@ -310,6 +310,9 @@ releaseInfo:
   contributors: "Contributors:"
 
   lyrics: "Lyrics:"
+  lyrics.withSwitcher: "Lyrics: {SWITCHER}"
+  lyrics.switcher: "({LABELS})"
+
   note: "Notes:"
 
   alsoReleased:

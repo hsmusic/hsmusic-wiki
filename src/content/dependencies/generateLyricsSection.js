@@ -36,44 +36,45 @@ export default {
 
         relations.annotationParts.length >= 2 &&
           relations.heading.slots({
-            attributes: [
-              {id: 'lyrics'},
-              {class: ['drop', 'switcher-drop']},
-            ],
+            attributes: {id: 'lyrics'},
 
             stickyTitle: language.$(capsule),
 
-            title: [
-              html.tag('b', language.$(capsule)),
+            title:
+              language.$(capsule, 'withSwitcher', {
+                switcher:
+                  html.tag('span', {class: 'lyrics-switcher'},
+                    language.$(capsule, 'switcher', {
+                      labels:
+                        relations.switcher.slots({
+                          initialOptionIndex: 0,
+                          memorableID: 'lyrics-entry',
 
-              relations.switcher.slots({
-                initialOptionIndex: 0,
-                memorableID: 'lyrics-entry',
+                          titles:
+                            relations.annotationParts
+                              .map(([first, ...rest]) =>
+                                language.formatUnitList([
+                                  html.tag('span',
+                                    {class: 'dot-switcher-interaction-cue'},
+                                    {[html.onlyIfContent]: true},
 
-                titles:
-                  relations.annotationParts
-                    .map(([first, ...rest]) =>
-                      language.formatUnitList([
-                        html.tag('span',
-                          {class: 'dot-switcher-interaction-cue'},
-                          {[html.onlyIfContent]: true},
+                                    first?.slots({
+                                      mode: 'inline',
+                                      textOnly: true,
+                                    })),
 
-                          first?.slots({
-                            mode: 'inline',
-                            textOnly: true,
-                          })),
+                                  ...rest.map(part =>
+                                    part.slots({
+                                      mode: 'inline',
+                                      textOnly: true,
+                                    })),
+                                ])),
 
-                        ...rest.map(part =>
-                          part.slots({
-                            mode: 'inline',
-                            textOnly: true,
-                          })),
-                      ])),
-
-                targetIDs:
-                  data.ids,
+                          targetIDs:
+                            data.ids,
+                        }),
+                      })),
               }),
-            ],
           }),
 
         stitchArrays({

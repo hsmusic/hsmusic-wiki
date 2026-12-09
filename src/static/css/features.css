@@ -2057,7 +2057,7 @@
 
 @layer layout {
   .lyrics-switcher {
-    padding-left: 20px;
+    padding-left: 0.5ch;
   }
 }
 
