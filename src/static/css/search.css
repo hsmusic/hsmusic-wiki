@@ -664,9 +664,14 @@
     display: inline-block;
     font-style: oblique;
     opacity: 0.9;
+
     padding: 3px 6px 4px 6px;
-    border: 1.5px solid transparent;
+    border: 2px solid transparent;
     border-radius: 4px;
+
+    border-color: #9992;
+    background: #4444;
+    color: color-mix(in srgb, var(--primary-color), 6% #000);
   }
 }
 

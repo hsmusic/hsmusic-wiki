@@ -996,7 +996,7 @@ misc:
     fromDivision: "From {DIVISION}:"
 
     currentResult: "(you are here)"
-    endSearch: "(OK, I'm done searching now.)"
+    endSearch: "OK, I'm done searching now."
 
     resultKind:
       album: "(album)"
