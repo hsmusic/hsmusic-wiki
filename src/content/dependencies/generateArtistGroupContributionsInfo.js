@@ -81,7 +81,7 @@ export default {
       true,
 
     hasDurationColumn:
-      query.groupDurations.some(Boolean),
+      query.groupDurations.some(duration => duration.any),
 
     groupsChangeCategory:
       query.groups
