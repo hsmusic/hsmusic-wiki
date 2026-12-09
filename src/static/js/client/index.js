@@ -228,6 +228,8 @@ for (const module of modules) {
           let value;
           if (boundValue !== undefined) {
             value = boundValue ?? defaultValue;
+          } else if (disconnectSessionStorage) {
+            value = fallbackValue;
           } else try {
             value = sessionStorage.getItem(storageKey) ?? defaultValue;
           } catch (error) {
