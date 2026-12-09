@@ -7,15 +7,15 @@ export default {
   }),
 
   relations: (relation, query, artwork) => ({
-    referencedArtworksLink:
+    referencesArtworksLink:
       relation('linkReferencedArtworks', artwork),
 
-    referencingArtworksLink:
+    referencedByArtworksLink:
       relation('linkReferencingArtworks', query.mainArtwork),
   }),
 
   data: (query, artwork) => ({
-    referenced:
+    references:
       artwork.referencedArtworks.length,
 
     referencedBy:
@@ -23,16 +23,16 @@ export default {
   }),
 
   generate(data, relations, {html, language}) {
-    const referencedText =
-      language.$('connection.artwork.artwork.referenced.inline', {
+    const referencesArtworksText =
+      language.$('connection.artwork.artwork.references.inline', {
         [language.onlyIfOptions]: ['artworks'],
 
         artworks:
-          language.countArtworks(data.referenced, {blankIfZero: true}),
+          language.countArtworks(data.references, {blankIfZero: true}),
       });
 
-    const referencingText =
-      language.$('connection.artwork.artwork.references.inline', {
+    const referencedByArtworksText =
+      language.$('connection.artwork.artwork.referenced.inline', {
         [language.onlyIfOptions]: ['artworks'],
 
         artworks:
@@ -47,11 +47,11 @@ export default {
         {class: 'reference-details'},
 
         [
-          !html.isBlank(referencedText) &&
-            relations.referencedArtworksLink.slot('content', referencedText),
+          !html.isBlank(referencesArtworksText) &&
+            relations.referencesArtworksLink.slot('content', referencesArtworksText),
 
-          !html.isBlank(referencingText) &&
-            relations.referencingArtworksLink.slot('content', referencingText),
+          !html.isBlank(referencedByArtworksText) &&
+            relations.referencedByArtworksLink.slot('content', referencedByArtworksText),
         ])
     );
   },
