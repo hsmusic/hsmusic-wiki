@@ -1,4 +1,3 @@
-import {Stationery, Template} from '#html';
 import {withEntries} from '#sugar';
 import {TupleMapForBabies} from '#wiki-data';
 
@@ -165,6 +164,8 @@ class ContentFunctionRunner {
   }
 
   surfaceRelation(name, args) {
+    const {Template} = this.allExtraDependencies.html;
+
     if (this.spec(name, 'slots')) {
       return this.surfaceSlottableRelation(name, args);
     } else {
@@ -205,7 +206,9 @@ class ContentFunctionRunner {
       },
     };
 
-    const stationery = new Stationery(description);
+    const {html} = extraDependencies;
+
+    const stationery = html.stationery(description);
     this.storage.set('stationery', name, args, stationery);
 
     return stationery.template();
