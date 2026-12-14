@@ -1,13 +1,5 @@
-import {inspect as nodeInspect} from 'node:util';
-
-import {decorateError} from '#aggregate';
-import {colors, decorateTime, ENABLE_COLOR} from '#cli';
+import {decorateTime} from '#cli';
 import {Tag, Template} from '#html';
-import {empty} from '#sugar';
-
-function inspect(value, opts = {}) {
-  return nodeInspect(value, {colors: ENABLE_COLOR, ...opts});
-}
 
 const DECORATE_TIME = process.env.HSMUSIC_DEBUG_CONTENT_PERF === '1';
 
@@ -174,7 +166,7 @@ export function getArgsForRelationsAndData(contentFunction, wikiData, ...args) {
 export function getRelationsTree(dependencies, contentFunctionName, wikiData, ...args) {
   const relationIdentifier = Symbol('Relation');
 
-  function recursive(contentFunctionName, args, traceStack) {
+  function recursive(contentFunctionName, args) {
     const contentFunction = dependencies[contentFunctionName];
     if (!contentFunction) {
       throw new Error(`Couldn't find dependency ${contentFunctionName}`);
@@ -186,13 +178,11 @@ export function getRelationsTree(dependencies, contentFunctionName, wikiData, ..
     // later call to data (outside of getRelationsTree). There might be a nicer way
     // of handling this.
     const argsForRelationsAndData =
-      decorateErrorWithRelationStack(getArgsForRelationsAndData, traceStack)
-        (contentFunction, wikiData, ...args);
+      getArgsForRelationsAndData(contentFunction, wikiData, ...args);
 
     const result = {
       name: contentFunctionName,
       args: argsForRelationsAndData,
-      trace: traceStack,
     };
 
     if (contentFunction.relations) {
@@ -210,9 +200,8 @@ export function getRelationsTree(dependencies, contentFunctionName, wikiData, ..
 
       const relationFunction = (name, ...args) => {
         const relationSymbol = Symbol(relationSymbolMessage(name));
-        const traceError = new Error();
 
-        relationSlots[relationSymbol] = {name, args, traceError};
+        relationSlots[relationSymbol] = {name, args};
 
         return {[relationIdentifier]: relationSymbol};
       };
@@ -223,9 +212,9 @@ export function getRelationsTree(dependencies, contentFunctionName, wikiData, ..
       const relationsTree = Object.fromEntries(
         Object.getOwnPropertySymbols(relationSlots)
           .map(symbol => [symbol, relationSlots[symbol]])
-          .map(([symbol, {name, args, traceError}]) => [
+          .map(([symbol, {name, args}]) => [
             symbol,
-            recursive(name, args, [...traceStack, {name, args, traceError}]),
+            recursive(name, args),
           ]));
 
       result.relations = {
@@ -238,9 +227,7 @@ export function getRelationsTree(dependencies, contentFunctionName, wikiData, ..
     return result;
   }
 
-  const root =
-    recursive(contentFunctionName, args,
-      [{name: contentFunctionName, args, traceError: new Error()}]);
+  const root = recursive(contentFunctionName, args);
 
   return {root, relationIdentifier};
 }
@@ -252,7 +239,6 @@ export function flattenRelationsTree({root, relationIdentifier}) {
     const flatNode = {
       name: node.name,
       args: node.args,
-      trace: node.trace,
       relations: node.relations?.layout ?? null,
     };
 
@@ -299,39 +285,6 @@ export function fillRelationsLayoutFromSlotResults(relationIdentifier, results, 
   return recursive(layout);
 }
 
-export const decorateErrorWithRelationStack = (fn, traceStack) =>
-  decorateError(fn, caughtError => {
-    let cause = caughtError;
-
-    for (const {name, args, traceError} of traceStack.toReversed()) {
-      const nameText = colors.green(`"${name}"`);
-      const namePart = `Error in relation(${nameText})`;
-
-      const argsPart =
-        (empty(args)
-          ? ``
-          : ` called with args: ${inspect(args)}`);
-
-      const error = new Error(namePart + argsPart, {cause});
-
-      error[Symbol.for('hsmusic.aggregate.alwaysTrace')] = true;
-      error[Symbol.for('hsmusic.aggregate.traceFrom')] = traceError;
-
-      error[Symbol.for(`hsmusic.aggregate.unhelpfulTraceLines`)] = [
-        /content-function\.js/,
-        /util\/html\.js/,
-      ];
-
-      error[Symbol.for(`hsmusic.aggregate.helpfulTraceLines`)] = [
-        /content\/dependencies\/(.*\.js:.*(?=\)))/,
-      ];
-
-      cause = error;
-    }
-
-    return cause;
-  });
-
 export function quickEvaluate({
   contentDependencies: allContentDependencies,
   extraDependencies: allExtraDependencies,
@@ -353,10 +306,7 @@ export function quickEvaluate({
 
   const slotResults = {};
 
-  function runContentFunction({name, args, relations: layout, trace: traceStack}) {
-    const callDecorated = (fn, ...args) =>
-      decorateErrorWithRelationStack(fn, traceStack)(...args);
-
+  function runContentFunction({name, args, relations: layout}) {
     const contentFunction = allContentDependencies[name];
     if (!contentFunction) {
       throw new Error(`Content function ${name} not listed`);
@@ -365,14 +315,14 @@ export function quickEvaluate({
     const generateArgs = [];
 
     if (contentFunction.data) {
-      generateArgs.push(callDecorated(contentFunction.data, ...args));
+      generateArgs.push(contentFunction.data(...args));
     }
 
     if (layout) {
       generateArgs.push(fillRelationsLayoutFromSlotResults(relationIdentifier, slotResults, layout));
     }
 
-    return callDecorated(contentFunction, ...generateArgs);
+    return contentFunction(...generateArgs);
   }
 
   for (const slot of Object.getOwnPropertySymbols(flatRelationSlots)) {
