@@ -10,7 +10,6 @@ import {openAggregate} from '#aggregate';
 import {ENABLE_COLOR, colors, fileIssue, logInfo, logWarn, progressCallAll}
   from '#cli';
 import {watchContentDependencies} from '#content-dependencies';
-import {quickEvaluate} from '#content-function';
 import * as html from '#html';
 import * as pageSpecs from '#page-specs';
 import {serializeThings} from '#serialize';
@@ -471,7 +470,7 @@ export async function go({
       });
 
       const topLevelResult =
-        quickEvaluate({
+        contentDependenciesWatcher.quickEvaluate({
           contentDependencies,
           extraDependencies: {...bound, appendIndexHTML: false},
 

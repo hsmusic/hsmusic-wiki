@@ -13,8 +13,10 @@ import {annotateFunction} from '#sugar';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const codeSrcPath = path.resolve(__dirname, '..');
+const codeSrcPath = path.resolve(__dirname, '..', '..');
 const codeRootPath = path.resolve(codeSrcPath, '..');
+
+const contentFunctionRunnerPath = path.join(codeSrcPath, 'content-function.js');
 
 function cachebust(filePath) {
   if (filePath in cachebust.cache) {
@@ -104,6 +106,8 @@ export function watchContentDependencies({
 
     const watcher = chokidar.watch(watchPath);
 
+    watcher.add(contentFunctionRunnerPath);
+
     watcher.on('all', (event, filePath) => {
       if (!['add', 'change'].includes(event)) return;
       if (filePath === metaPath) return;
@@ -115,6 +119,11 @@ export function watchContentDependencies({
     watcher.on('unlink', (filePath) => {
       if (filePath === metaPath) {
         console.error(`Yeowzers content dependencies just got nuked.`);
+        return;
+      }
+
+      if (filePath === contentFunctionRunnerPath) {
+        console.error(`Yeowzers content-function.js just got nuked.`);
         return;
       }
 
@@ -142,6 +151,8 @@ export function watchContentDependencies({
   }
 
   function getFunctionName(filePath) {
+    if (filePath === contentFunctionRunnerPath) return;
+
     const shortPath = path.basename(filePath);
     const functionName = shortPath.slice(0, -path.extname(shortPath).length);
     return functionName;
@@ -158,9 +169,14 @@ export function watchContentDependencies({
     delete contentDependencies[functionName];
   }
 
+  function logUpdated(what) {
+    const timestamp = new Date().toLocaleString('en-US', {timeStyle: 'medium'});
+    console.log(colors.green(`[${timestamp}] Updated ${what}`));
+  }
+
   async function handlePathUpdated(filePath) {
     const functionName = getFunctionName(filePath);
-    if (isMocked(functionName)) return;
+    if (functionName && isMocked(functionName)) return;
 
     let error = null;
 
@@ -172,9 +188,9 @@ export function watchContentDependencies({
         console.log(eslintResultText);
       }
 
-      let spec;
+      let module;
       try {
-        const module =
+        module =
           await import(
             cachebust(
               './' +
@@ -182,12 +198,24 @@ export function watchContentDependencies({
                 .relative(metaDirname, filePath)
                 .split(path.sep)
                 .join('/')));
-        spec = module.default;
       } catch (caughtError) {
         error = caughtError;
         error.message = `Error importing: ${error.message}`;
         break main;
       }
+
+      if (filePath === contentFunctionRunnerPath) {
+        events.quickEvaluate = module.quickEvaluate;
+
+        if (logging && emittedReady) {
+          logUpdated(`content function runner`);
+        }
+
+        events.emit('update runner');
+        break main;
+      }
+
+      const spec = module.default;
 
       // Just skip newly created files. They'll be processed again when
       // written.
@@ -213,8 +241,7 @@ export function watchContentDependencies({
 
       const emittedError = emittedErrorForFunctions.has(functionName);
       if (logging && (emittedReady || emittedError)) {
-        const timestamp = new Date().toLocaleString('en-US', {timeStyle: 'medium'});
-        console.log(colors.green(`[${timestamp}] Updated ${functionName}`));
+        logUpdated(functionName);
       }
 
       contentDependencies[functionName] = fn;
