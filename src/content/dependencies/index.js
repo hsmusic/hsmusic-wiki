@@ -8,7 +8,6 @@ import {ESLint} from 'eslint';
 
 import {showAggregate as _showAggregate} from '#aggregate';
 import {colors, logWarn} from '#cli';
-import contentFunction, {ContentFunctionSpecError} from '#content-function';
 import {annotateFunction} from '#sugar';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -31,7 +30,6 @@ function cachebust(filePath) {
 cachebust.cache = Object.create(null);
 
 export function watchContentDependencies({
-  mock = null,
   logging = true,
   showAggregate = _showAggregate,
 } = {}) {
@@ -57,26 +55,6 @@ export function watchContentDependencies({
   const metaDirname = path.dirname(metaPath);
   const watchPath = metaDirname;
 
-  const mockKeys = new Set();
-  if (mock) {
-    const errors = [];
-
-    for (const [functionName, spec] of Object.entries(mock)) {
-      mockKeys.add(functionName);
-      try {
-        const fn = processFunctionSpec(functionName, spec);
-        contentDependencies[functionName] = fn;
-      } catch (error) {
-        error.message = `(${functionName}) ${error.message}`;
-        errors.push(error);
-      }
-    }
-
-    if (errors.length) {
-      throw new AggregateError(errors, `Errors processing mocked content functions`);
-    }
-  }
-
   // Chokidar's 'ready' event is supposed to only fire once an 'add' event
   // has been fired for everything in the watched directory, but it's not
   // totally reliable. https://github.com/paulmillr/chokidar/issues/1011
@@ -99,9 +77,7 @@ export function watchContentDependencies({
       if (filePath.endsWith('.DS_Store')) continue;
 
       const functionName = getFunctionName(filePath);
-      if (!isMocked(functionName)) {
-        contentDependencies[functionName] = null;
-      }
+      contentDependencies[functionName] = null;
     }
 
     const watcher = chokidar.watch(watchPath);
@@ -158,14 +134,8 @@ export function watchContentDependencies({
     return functionName;
   }
 
-  function isMocked(functionName) {
-    return mockKeys.has(functionName);
-  }
-
   async function handlePathRemoved(filePath) {
     const functionName = getFunctionName(filePath);
-    if (isMocked(functionName)) return;
-
     delete contentDependencies[functionName];
   }
 
@@ -176,7 +146,6 @@ export function watchContentDependencies({
 
   async function handlePathUpdated(filePath) {
     const functionName = getFunctionName(filePath);
-    if (functionName && isMocked(functionName)) return;
 
     let error = null;
 
@@ -231,20 +200,12 @@ export function watchContentDependencies({
         return;
       }
 
-      let fn;
-      try {
-        fn = processFunctionSpec(functionName, spec);
-      } catch (caughtError) {
-        error = caughtError;
-        break main;
-      }
-
       const emittedError = emittedErrorForFunctions.has(functionName);
       if (logging && (emittedReady || emittedError)) {
         logUpdated(functionName);
       }
 
-      contentDependencies[functionName] = fn;
+      contentDependencies[functionName] = spec;
 
       events.emit('update', functionName);
       checkReadyConditions();
@@ -270,26 +231,12 @@ export function watchContentDependencies({
 
       if (typeof error === 'string') {
         console.error(colors.yellow(error));
-      } else if (error instanceof ContentFunctionSpecError) {
-        console.error(colors.yellow(error.message));
       } else {
         showAggregate(error);
       }
     }
 
     return false;
-  }
-
-  function processFunctionSpec(functionName, spec) {
-    if (typeof spec?.data === 'function') {
-      annotateFunction(spec.data, {name: functionName, description: 'data'});
-    }
-
-    if (typeof spec?.generate === 'function') {
-      annotateFunction(spec.generate, {name: functionName});
-    }
-
-    return contentFunction(spec);
   }
 }
 

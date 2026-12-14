@@ -1,288 +1,239 @@
-import {decorateTime} from '#cli';
-import {Tag, Template} from '#html';
+import {Stationery, Template} from '#html';
+import {withEntries} from '#sugar';
+import {TupleMapForBabies} from '#wiki-data';
 
-const DECORATE_TIME = process.env.HSMUSIC_DEBUG_CONTENT_PERF === '1';
+const relationIdentifier = Symbol(`Relation`);
 
-export class ContentFunctionSpecError extends Error {}
+class RunnerStorage {
+  constructor() {
+    this.sprawl = new TupleMapForBabies('strong');
+    this.query = new TupleMapForBabies('strong');
+    this.relations = new TupleMapForBabies('strong');
+    this.data = new TupleMapForBabies('strong');
+    this.generate = new TupleMapForBabies('strong');
 
-function optionalDecorateTime(prefix, dependency, fn) {
-  if (DECORATE_TIME) {
-    return decorateTime(`${prefix}/${dependency}`, fn);
-  } else {
-    return fn;
+    this.stationery = new TupleMapForBabies('strong');
+  }
+
+  get(key, name, args) {
+    if (key === 'sprawl') return this.sprawl.get(name, ...args);
+    else if (key === 'query') return this.query.get(name, ...args);
+    else if (key === 'relations') return this.relations.get(name, ...args);
+    else if (key === 'data') return this.data.get(name, ...args);
+    else if (key === 'generate') return this.generate.get(name, ...args);
+    else if (key === 'stationery') return this.stationery.get(name, ...args);
+    else throw new Error(`Invalid storage key ${key}`);
+  }
+
+  set(key, name, args, value) {
+    if (key === 'sprawl') this.sprawl.set(name, ...args, value);
+    else if (key === 'query') this.query.set(name, ...args, value);
+    else if (key === 'relations') this.relations.set(name, ...args, value);
+    else if (key === 'data') this.data.set(name, ...args, value);
+    else if (key === 'generate') this.generate.set(name, ...args, value);
+    else if (key === 'stationery') this.stationery.set(name, ...args, value);
+    else throw new Error(`Invalid storage key ${key}`);
   }
 }
 
-export default function contentFunction(spec) {
-  if (!spec.generate) {
-    throw new ContentFunctionSpecError(`Expected generate function`);
+class ContentFunctionRunner {
+  constructor({
+    allContentDependencies,
+    allExtraDependencies,
+  }) {
+    this.storage = new RunnerStorage;
+
+    this.allContentDependencies = allContentDependencies;
+    this.allExtraDependencies = allExtraDependencies;
   }
 
-  if (spec.slots) {
-    Template.validateSlotsDescription(spec.slots);
-  }
+  spec(name, key = null) {
+    if (!Object.hasOwn(this.allContentDependencies, name)) {
+      throw new Error(`Content function "${name}" is not available`);
+    }
 
-  return expectExtraDependencies(spec, null);
-}
-
-contentFunction.identifyingSymbol = Symbol(`Is a content function?`);
-
-export function expectExtraDependencies(spec, boundExtraDependencies) {
-  const generate =
-    (boundExtraDependencies
-      ? prepareWorkingGenerateFunction(spec, boundExtraDependencies)
-      : () => {
-          throw new Error(`Not bound with extraDependencies yet`);
-        });
-
-  generate[contentFunction.identifyingSymbol] = true;
-
-  const dependency = spec.generate.name;
-  for (const key of ['sprawl', 'query', 'relations', 'data']) {
-    if (spec[key]) {
-      generate[key] = optionalDecorateTime(key, dependency, spec[key]);
+    const spec = this.allContentDependencies[name];
+    if (key) {
+      return spec[key] ?? null;
+    } else {
+      return spec;
     }
   }
 
-  generate.bindExtraDependencies = (extraDependencies) =>
-    expectExtraDependencies(spec, extraDependencies);
+  runSprawl(name, args) {
+    const fn = this.spec(name, 'sprawl');
+    if (!fn) return null;
 
-  return generate;
-}
+    const cached = this.storage.get('sprawl', name, args);
+    if (cached) return cached;
 
-function prepareWorkingGenerateFunction(spec, boundExtraDependencies) {
-  const dependency = spec.generate.name;
-
-  let generate = ([arg1, arg2], ...extraArgs) => {
-    if (spec.data && !arg1) {
-      throw new Error(`Expected data`);
+    if (!this.allExtraDependencies.wikiData) {
+      throw new Error(`wikiData not available in extraDependencies`);
     }
 
-    if (spec.data && spec.relations && !arg2) {
-      throw new Error(`Expected relations`);
-    }
+    const result = fn(this.allExtraDependencies.wikiData, ...args);
 
-    if (spec.relations && !arg1) {
-      throw new Error(`Expected relations`);
-    }
-
-    try {
-      if (spec.data && spec.relations) {
-        return spec.generate(arg1, arg2, ...extraArgs, boundExtraDependencies);
-      } else if (spec.data || spec.relations) {
-        return spec.generate(arg1, ...extraArgs, boundExtraDependencies);
-      } else {
-        return spec.generate(...extraArgs, boundExtraDependencies);
-      }
-    } catch (caughtError) {
-      const error = new Error(
-        `Error generating content for ${dependency}`,
-        {cause: caughtError});
-
-      error[Symbol.for(`hsmusic.aggregate.alwaysTrace`)] = true;
-      error[Symbol.for(`hsmusic.aggregate.traceFrom`)] = caughtError;
-
-      error[Symbol.for(`hsmusic.aggregate.unhelpfulTraceLines`)] = [
-        /content-function\.js/,
-        /util\/html\.js/,
-      ];
-
-      error[Symbol.for(`hsmusic.aggregate.helpfulTraceLines`)] = [
-        /content\/dependencies\/(.*\.js:.*(?=\)))/,
-      ];
-
-      throw error;
-    }
-  };
-
-  generate = (baseGenerate => (...args) => {
-    const result = baseGenerate(...args);
-
-    if (result instanceof Template || result instanceof Tag) {
-      if (Object.hasOwn(result, Symbol.for('hsmusic.content.via'))) {
-        result[Symbol.for('hsmusic.contentFunction.via')].push(dependency);
-      } else {
-        result[Symbol.for('hsmusic.contentFunction.via')] = [dependency];
-      }
-    }
-
-    return result;
-  })(generate);
-
-  generate = optionalDecorateTime(`generate`, dependency, generate);
-
-  if (spec.slots) {
-    let stationery = null;
-    return (...args) => {
-      stationery ??= boundExtraDependencies.html.stationery({
-        annotation: dependency,
-
-        // These extra slots are for the data and relations (positional) args.
-        // No hacks to store them temporarily or otherwise "invisibly" alter
-        // the behavior of the template description's `content`, since that
-        // would be expressly against the purpose of templates!
-        slots: {
-          _cfArg1: {validate: v => v.isObject},
-          _cfArg2: {validate: v => v.isObject},
-          ...spec.slots,
-        },
-
-        content(slots) {
-          const args = [slots._cfArg1, slots._cfArg2];
-          return generate(args, slots);
-        },
-      });
-
-      return stationery.template().slots({
-        _cfArg1: args[0] ?? null,
-        _cfArg2: args[1] ?? null,
-      });
-    };
-  }
-
-  return (...args) => generate(args);
-}
-
-export function getArgsForRelationsAndData(contentFunction, wikiData, ...args) {
-  const insertArgs = [];
-
-  if (contentFunction.sprawl) {
-    insertArgs.push(contentFunction.sprawl(wikiData, ...args));
-  }
-
-  if (contentFunction.query) {
-    insertArgs.unshift(contentFunction.query(...insertArgs, ...args));
-  }
-
-  // Note: Query is generally intended to "filter" the provided args/sprawl,
-  // so in most cases it shouldn't be necessary to access the original args
-  // or sprawl afterwards. These are left available for now (as the second
-  // and later arguments in relations/data), but if they don't find any use,
-  // we can refactor this step to remove them.
-
-  return [...insertArgs, ...args];
-}
-
-export function getRelationsTree(dependencies, contentFunctionName, wikiData, ...args) {
-  const relationIdentifier = Symbol('Relation');
-
-  function recursive(contentFunctionName, args) {
-    const contentFunction = dependencies[contentFunctionName];
-    if (!contentFunction) {
-      throw new Error(`Couldn't find dependency ${contentFunctionName}`);
-    }
-
-    // TODO: It's a bit awkward to pair this list of arguments with the output of
-    // getRelationsTree, but we do need to evaluate it right away (for the upcoming
-    // call to relations), and we're going to be reusing the same results for a
-    // later call to data (outside of getRelationsTree). There might be a nicer way
-    // of handling this.
-    const argsForRelationsAndData =
-      getArgsForRelationsAndData(contentFunction, wikiData, ...args);
-
-    const result = {
-      name: contentFunctionName,
-      args: argsForRelationsAndData,
-    };
-
-    if (contentFunction.relations) {
-      // Note: "slots" here is a completely separate concept from HTML template
-      // slots, which are handled completely within the content function. Here,
-      // relation slots are just references to a position within the relations
-      // layout that are referred to by a symbol - when the relation is ready,
-      // its result will be "slotted" into the layout.
-      const relationSlots = {};
-
-      const relationSymbolMessage = (() => {
-        let num = 1;
-        return name => `#${num++} ${name}`;
-      })();
-
-      const relationFunction = (name, ...args) => {
-        const relationSymbol = Symbol(relationSymbolMessage(name));
-
-        relationSlots[relationSymbol] = {name, args};
-
-        return {[relationIdentifier]: relationSymbol};
-      };
-
-      const relationsLayout =
-        contentFunction.relations(relationFunction, ...argsForRelationsAndData);
-
-      const relationsTree = Object.fromEntries(
-        Object.getOwnPropertySymbols(relationSlots)
-          .map(symbol => [symbol, relationSlots[symbol]])
-          .map(([symbol, {name, args}]) => [
-            symbol,
-            recursive(name, args),
-          ]));
-
-      result.relations = {
-        layout: relationsLayout,
-        slots: relationSlots,
-        tree: relationsTree,
-      };
-    }
-
+    this.storage.set('sprawl', name, args, result);
     return result;
   }
 
-  const root = recursive(contentFunctionName, args);
+  runQuery(name, args) {
+    const fn = this.spec(name, 'query');
+    if (!fn) return null;
 
-  return {root, relationIdentifier};
-}
+    const cached = this.storage.get('query', name, args);
+    if (cached) return cached;
 
-export function flattenRelationsTree({root, relationIdentifier}) {
-  const flatRelationSlots = {};
+    const sprawl = this.runSprawl(name, args);
 
-  function recursive(node) {
-    const flatNode = {
-      name: node.name,
-      args: node.args,
-      relations: node.relations?.layout ?? null,
-    };
+    const result =
+      (sprawl
+        ? fn(sprawl, ...args)
+        : fn(...args));
 
-    if (node.relations) {
-      const {tree, slots} = node.relations;
-      for (const slot of Object.getOwnPropertySymbols(slots)) {
-        flatRelationSlots[slot] = recursive(tree[slot]);
+    this.storage.set('query', name, args, result);
+    return result;
+  }
+
+  runData(name, args) {
+    const fn = this.spec(name, 'data');
+    if (!fn) return null;
+
+    const cached = this.storage.get('data', name, args);
+    if (cached) return cached;
+
+    const sprawl = this.runSprawl(name, args);
+    const query = this.runQuery(name, args);
+
+    const result =
+      (sprawl && query
+        ? fn(query, sprawl, ...args)
+     : sprawl
+        ? fn(sprawl, ...args)
+     : query
+        ? fn(query, ...args)
+        : fn(...args));
+
+    this.storage.set('data', name, args, result);
+    return result;
+  }
+
+  runRelations(name, args) {
+    const fn = this.spec(name, 'relations');
+    if (!fn) return null;
+
+    const cached = this.storage.get('relations', name, args);
+    if (cached) return cached;
+
+    const sprawl = this.runSprawl(name, args);
+    const query = this.runQuery(name, args);
+
+    const relation = (name, ...args) => ({[relationIdentifier]: {name, args}});
+
+    const result =
+      (sprawl && query
+        ? fn(relation, query, sprawl, ...args)
+     : sprawl
+        ? fn(relation, sprawl, ...args)
+     : query
+        ? fn(relation, query, ...args)
+        : fn(relation, ...args));
+
+    this.storage.set('relations', name, args, result);
+    return result;
+  }
+
+  surfaceRelations(name, args) {
+    const recursive = value => {
+      if (!value) return value;
+
+      if (value[relationIdentifier]) {
+        const {name, args} = value[relationIdentifier];
+        return this.surfaceRelation(name, args);
+      } else if (Array.isArray(value)) {
+        return value.map(recursive);
+      } else if (typeof value === 'object') {
+        return (
+          withEntries(value, entries => entries
+            .map(([key, value]) => [key, recursive(value)])));
+      } else {
+        return value;
       }
     }
 
-    return flatNode;
+    return recursive(this.runRelations(name, args));
   }
 
-  return {
-    root: recursive(root, []),
-    relationIdentifier,
-    flatRelationSlots,
-  };
-}
-
-export function fillRelationsLayoutFromSlotResults(relationIdentifier, results, layout) {
-  function recursive(object) {
-    if (typeof object !== 'object' || object === null) {
-      return object;
+  surfaceRelation(name, args) {
+    if (this.spec(name, 'slots')) {
+      return this.surfaceSlottableRelation(name, args);
+    } else {
+      const result = this.runSimpleGenerate(name, args);
+      if (result instanceof Template) {
+        return result.clone();
+      } else {
+        return result;
+      }
     }
-
-    if (Array.isArray(object)) {
-      return object.map(recursive);
-    }
-
-    if (relationIdentifier in object) {
-      return results[object[relationIdentifier]];
-    }
-
-    if (object.constructor !== Object) {
-      throw new Error(`Expected primitive, array, relation, or normal {key: value} style Object, got constructor ${object.constructor?.name}`);
-    }
-
-    return Object.fromEntries(
-      Object.entries(object)
-        .map(([key, value]) => [key, recursive(value)]));
   }
 
-  return recursive(layout);
+  surfaceSlottableRelation(name, args) {
+    const cached = this.storage.get('stationery', name, args);
+    if (cached) return cached.template();
+
+    const slots = this.spec(name, 'slots');
+    const fn = this.spec(name, 'generate');
+
+    const data = this.runData(name, args);
+    const relations = this.surfaceRelations(name, args);
+    const extraDependencies = this.allExtraDependencies;
+
+    const description = {
+      annotation: name,
+      slots,
+
+      content(slots) {
+        if (data && relations) {
+          return fn(data, relations, slots, extraDependencies);
+        } else if (data) {
+          return fn(data, slots, extraDependencies);
+        } else if (relations) {
+          return fn(relations, slots, extraDependencies);
+        } else {
+          return fn(slots, extraDependencies);
+        }
+      },
+    };
+
+    const stationery = new Stationery(description);
+    this.storage.set('stationery', name, args, stationery);
+
+    return stationery.template();
+  }
+
+  runSimpleGenerate(name, args) {
+    const fn = this.spec(name, 'generate');
+    if (!fn) return null;
+
+    const cached = this.storage.get('generate', name, args);
+    if (cached) return cached;
+
+    const data = this.runData(name, args);
+    const relations = this.surfaceRelations(name, args);
+    const extraDependencies = this.allExtraDependencies;
+
+    const result =
+      (data && relations
+        ? fn(data, relations, extraDependencies)
+     : data
+        ? fn(data, extraDependencies)
+     : relations
+        ? fn(relations, extraDependencies)
+        : fn(extraDependencies));
+
+    this.storage.set('generate', name, args, result);
+    return result;
+  }
 }
 
 export function quickEvaluate({
@@ -292,42 +243,11 @@ export function quickEvaluate({
   name,
   args = [],
 }) {
-  const treeInfo = getRelationsTree(allContentDependencies, name, allExtraDependencies.wikiData ?? {}, ...args);
-  const flatTreeInfo = flattenRelationsTree(treeInfo);
-  const {root, relationIdentifier, flatRelationSlots} = flatTreeInfo;
+  const runner =
+    new ContentFunctionRunner({
+      allContentDependencies,
+      allExtraDependencies,
+    });
 
-  allContentDependencies = {...allContentDependencies};
-  for (const [name, contentFunction] of Object.entries(allContentDependencies)) {
-    if (contentFunction) {
-      allContentDependencies[name] =
-        contentFunction.bindExtraDependencies(allExtraDependencies);
-    }
-  }
-
-  const slotResults = {};
-
-  function runContentFunction({name, args, relations: layout}) {
-    const contentFunction = allContentDependencies[name];
-    if (!contentFunction) {
-      throw new Error(`Content function ${name} not listed`);
-    }
-
-    const generateArgs = [];
-
-    if (contentFunction.data) {
-      generateArgs.push(contentFunction.data(...args));
-    }
-
-    if (layout) {
-      generateArgs.push(fillRelationsLayoutFromSlotResults(relationIdentifier, slotResults, layout));
-    }
-
-    return contentFunction(...generateArgs);
-  }
-
-  for (const slot of Object.getOwnPropertySymbols(flatRelationSlots)) {
-    slotResults[slot] = runContentFunction(flatRelationSlots[slot]);
-  }
-
-  return runContentFunction(root);
+  return runner.runSimpleGenerate(name, args);
 }
