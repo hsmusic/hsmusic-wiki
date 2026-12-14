@@ -338,24 +338,7 @@ export function quickEvaluate({
 
   name,
   args = [],
-  slots = null,
-  multiple = null,
-  postprocess = null,
 }) {
-  if (multiple !== null) {
-    return multiple.map(opts =>
-      quickEvaluate({
-        contentDependencies: allContentDependencies,
-        extraDependencies: allExtraDependencies,
-
-        ...opts,
-        name: opts.name ?? name,
-        args: opts.args ?? args,
-        slots: opts.slots ?? slots,
-        postprocess: opts.postprocess ?? postprocess,
-      }));
-  }
-
   const treeInfo = getRelationsTree(allContentDependencies, name, allExtraDependencies.wikiData ?? {}, ...args);
   const flatTreeInfo = flattenRelationsTree(treeInfo);
   const {root, relationIdentifier, flatRelationSlots} = flatTreeInfo;
@@ -396,15 +379,5 @@ export function quickEvaluate({
     slotResults[slot] = runContentFunction(flatRelationSlots[slot]);
   }
 
-  let topLevelResult = runContentFunction(root);
-
-  if (slots) {
-    topLevelResult.setSlots(slots);
-  }
-
-  if (postprocess) {
-    topLevelResult = postprocess(topLevelResult);
-  }
-
-  return topLevelResult;
+  return runContentFunction(root);
 }
