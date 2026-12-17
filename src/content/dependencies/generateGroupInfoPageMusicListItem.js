@@ -2,43 +2,58 @@ import {empty} from '#sugar';
 
 export default {
   query(thing, group) {
-    if (thing.groups.length > 1) {
-      const currentCategory = group.category;
+    const query = {};
 
-      const candidateGroups =
-        thing.groups
-          .filter(group => !group.excludeFromOtherGroupAlbumSummaries);
+    detail: {
+      if (thing.groups.length > 1) {
+        const currentCategory = group.category;
 
-      const categoriesToGroups =
-        Map.groupBy(candidateGroups, group => group.category);
+        const candidateGroups =
+          thing.groups
+            .filter(group => !group.excludeFromOtherGroupAlbumSummaries);
 
-      for (const [category, groups] of categoriesToGroups) {
-        if (category === currentCategory) {
-          continue;
+        const categoriesToGroups =
+          Map.groupBy(candidateGroups, group => group.category);
+
+        for (const [category, groups] of categoriesToGroups) {
+          if (category === currentCategory) {
+            continue;
+          }
+
+          if (empty(groups)) {
+            continue;
+          }
+
+          query.detail = 'groups';
+          query.detailGroups = groups;
+          break detail;
+        }
+      }
+
+      if (!empty(thing.artistContribs)) {
+        if (thing.artistContribs.length >= 2) {
+          query.detail = 'artists';
+          break detail;
         }
 
-        if (empty(groups)) {
-          continue;
+        const onlyAlbumArtist = thing.artistContribs[0].artist;
+        const firstGroupArtist = group.closelyLinkedArtists[0]?.artist;
+
+        if (!firstGroupArtist || onlyAlbumArtist !== firstGroupArtist) {
+          query.detail = 'artists';
+          break detail;
         }
-
-        return {detail: 'groups', detailGroups: groups};
       }
+
+      query.detail = null;
     }
 
-    if (!empty(thing.artistContribs)) {
-      if (thing.artistContribs.length >= 2) {
-        return {detail: 'artists'};
-      }
+    query.contextContribs =
+      (!empty(group.closelyLinkedArtists)
+        ? [group.closelyLinkedArtists[0].artist.mockSimpleContribution]
+        : []);
 
-      const onlyAlbumArtist = thing.artistContribs[0].artist;
-      const firstGroupArtist = group.closelyLinkedArtists[0]?.artist;
-
-      if (!firstGroupArtist || onlyAlbumArtist !== firstGroupArtist) {
-        return {detail: 'artists'};
-      }
-    }
-
-    return {detail: null};
+    return query;
   },
 
   relations: (relation, query, thing, _group) => ({
@@ -54,7 +69,9 @@ export default {
         : null),
 
     artistCredit:
-      relation('generateArtistCredit', thing.artistContribs, [],
+      relation('generateArtistCredit',
+        thing.artistContribs,
+        query.contextContribs,
         thing.artistTextInLists ?? thing.artistText),
 
     otherGroupLinks:
