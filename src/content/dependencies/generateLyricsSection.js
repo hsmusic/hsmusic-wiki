@@ -28,13 +28,13 @@ export default {
   generate: (data, relations, {html, language}) =>
     language.encapsulate('releaseInfo.lyrics', capsule =>
       html.tags([
-        relations.annotationParts.length <= 1 &&
+        html.isBlank(relations.annotationParts) &&
           relations.heading.slots({
             attributes: {id: 'lyrics'},
             title: language.$(capsule),
           }),
 
-        relations.annotationParts.length >= 2 &&
+        !html.isBlank(relations.annotationParts) &&
           relations.heading.slots({
             attributes: {id: 'lyrics'},
 
