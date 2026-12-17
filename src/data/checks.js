@@ -485,7 +485,15 @@ export function filterReferenceErrors(wikiData, {
                   const fromArtwork = thing;
 
                   let toThing;
-                  if (fromArtwork.isAlbumCoverArtwork) {
+                  toThing: {
+                    if (fromArtwork.isTrackArtwork) {
+                      const fromTrack = fromArtwork.thing;
+                      if (ref === 'main release') {
+                        toThing = fromTrack.mainReleaseTrack;
+                        break toThing;
+                      }
+                    }
+
                     const mixed =
                       find.mixed({
                         prioritize: ['album'],
@@ -501,13 +509,6 @@ export function filterReferenceErrors(wikiData, {
 
                     toThing =
                       mixed(ref, data, {mode: 'error'});
-                  } else if (fromArtwork.isTrackArtwork) {
-                    const fromTrack = fromArtwork.thing;
-
-                    toThing =
-                      (ref === 'main release'
-                        ? fromTrack.mainReleaseTrack
-                        : boundFind.track(ref, {mode: 'error'}));
                   }
 
                   const toArtworkList =

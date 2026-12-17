@@ -56,7 +56,9 @@ export default {
         query.artwork.mainArtwork.isTrackArtwork &&
         compareKebabCase(
           query.artwork.thing.name,
-          query.artwork.mainArtwork.thing.name))),
+          query.artwork.mainArtwork.thing.name)) ||
+
+        false),
   }),
 
   slots: {

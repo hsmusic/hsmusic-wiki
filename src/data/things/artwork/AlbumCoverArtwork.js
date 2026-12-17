@@ -25,7 +25,7 @@ export class AlbumCoverArtwork extends Artwork {
 
   static [Thing.findSpecs] = {
     albumCoverArtworkMainArtwork: {
-      referenceTypes: ['track'],
+      referenceTypes: ['album', 'track'],
       bindTo: 'wikiData',
 
       byob(fullRef, wikiData, opts) {

@@ -3,6 +3,7 @@ import {inspect} from 'node:util';
 import {V} from '#composite';
 import find from '#find';
 import Thing from '#thing';
+import {combineWikiDataArrays} from '#wiki-data';
 
 import {exposeConstant} from '#composite/control-flow';
 import {singleReference, soupyFind} from '#composite/wiki-properties';
@@ -24,10 +25,10 @@ export class TrackArtwork extends Artwork {
 
   static [Thing.findSpecs] = {
     trackArtworkMainArtwork: {
-      referenceTypes: ['track'],
-      bindTo: 'trackData',
+      referenceTypes: ['album', 'track'],
+      bindTo: 'wikiData',
 
-      byob(fullRef, data, opts) {
+      byob(fullRef, wikiData, opts) {
         if (!opts.from?.isTrackArtwork) {
           throw new Error(
             `Expected to find starting from a track artwork, got: ` +
@@ -37,17 +38,35 @@ export class TrackArtwork extends Artwork {
         const fromArtwork = opts.from;
         const fromTrack = opts.from.thing;
 
-        const toTrack =
+        const mixed =
+          find.mixed({
+            prioritize: ['album'],
+            album: find.album,
+            track: find.track,
+          });
+
+        const data =
+          combineWikiDataArrays([
+            wikiData.albumData,
+            wikiData.trackData,
+          ]);
+
+        const toThing =
           (fullRef === 'main release'
             ? fromTrack.mainReleaseTrack
-            : find.track(fullRef, data, {...opts, mode: 'quiet'}));
+            : mixed(fullRef, data, {...opts, mode: 'quiet'}));
 
-        if (!toTrack) {
+        if (!toThing) {
           return null;
         }
 
+        const toArtworkList =
+          (toThing.isTrack
+            ? toThing.trackArtworks
+            : toThing.coverArtworks);
+
         const toArtwork =
-          toTrack.trackArtworks.find(artwork =>
+          toArtworkList.find(artwork =>
             artwork.label === fromArtwork.label &&
             artwork.unqualifiedDirectory === fromArtwork.unqualifiedDirectory);
 

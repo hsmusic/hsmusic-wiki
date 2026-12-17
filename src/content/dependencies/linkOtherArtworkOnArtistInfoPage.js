@@ -59,7 +59,11 @@ export default {
       query.isEditsForWiki,
 
     albumDirectory:
-      artwork.thing.album.directory,
+      (artwork.thing.isTrack
+        ? artwork.thing.album.directory
+     : artwork.thing.isAlbum
+        ? artwork.thing.directory
+        : null),
 
     containingChunkIndex:
       query.containingChunkIndex,
@@ -70,6 +74,8 @@ export default {
     albumName:
       (artwork.thing.isTrack
         ? artwork.thing.album.name
+     : artwork.thing.isAlbum
+        ? artwork.thing.name
         : null),
   }),
 
