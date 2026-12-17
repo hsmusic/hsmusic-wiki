@@ -1164,7 +1164,6 @@ misc:
       Released {YEAR}
 
     trackArtFromAlbum: "Album cover for {ALBUM}"
-    reusedFrom: "Reused from {WHERE}"
 
     sameTagsAsFirstArtwork: "Same tags as first artwork"
 
@@ -2010,9 +2009,6 @@ artistPage:
 
         withLabel.withAnnotation: >-
           {LABEL}: {ANNOTATION}
-
-      artwork.reusedFrom: >-
-        Reused from {WHERE}
 
   # contributedDurationLine:
   #   This is shown at the top of the artist's track list, provided

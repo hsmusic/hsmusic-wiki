@@ -1,5 +1,4 @@
 import {empty} from '#sugar';
-import {compareKebabCase} from '#wiki-data';
 
 export default {
   query: (contrib) => ({
@@ -16,7 +15,7 @@ export default {
         : 'track-cover'),
   }),
 
-  relations: (relation, query, contrib) => ({
+  relations: (relation, query, _contrib) => ({
     template:
       relation('generateArtistInfoPageChunkItem'),
 
@@ -27,12 +26,6 @@ export default {
 
     originDetails:
       relation('transformContent', query.artwork.originDetails),
-
-    mainArtworkLink:
-      (query.artwork.mainArtwork
-        ? relation('linkOtherArtworkOnArtistInfoPage',
-            query.artwork.mainArtwork, contrib.artist)
-        : null),
   }),
 
   data: (query, contrib) => ({
@@ -44,21 +37,6 @@ export default {
 
     label:
       query.artwork.label,
-
-    showAsReusedFromAlbum:
-      query.artwork.isReusedArtwork &&
-
-      ((query.artwork.isTrackArtwork &&
-        query.artwork.thing.otherReleases
-          .includes(query.artwork.mainArtwork.thing)) ||
-
-       (query.artwork.isAlbumCoverArtwork &&
-        query.artwork.mainArtwork.isTrackArtwork &&
-        compareKebabCase(
-          query.artwork.thing.name,
-          query.artwork.mainArtwork.thing.name)) ||
-
-        false),
   }),
 
   slots: {
@@ -114,19 +92,9 @@ export default {
                     : language.$(capsule, 'coverArt'))))),
 
         originDetails:
-          html.tags([
-            relations.originDetails.slots({
-              mode: 'inline',
-              absorbPunctuationFollowingExternalLinks: false,
-            }),
-
-            relations.mainArtworkLink &&
-              html.tag('span',
-                language.$(capsule, 'artwork.reusedFrom', {
-                  where:
-                    relations.mainArtworkLink
-                      .slot('showAlbumName', data.showAsReusedFromAlbum),
-                })),
-          ], {[html.joinChildren]: html.tag('br')}),
+          relations.originDetails.slots({
+            mode: 'inline',
+            absorbPunctuationFollowingExternalLinks: false,
+          }),
       })),
 };
