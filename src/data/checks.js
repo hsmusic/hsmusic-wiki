@@ -287,6 +287,7 @@ export function filterReferenceErrors(wikiData, {
       referencedArtworks: '_artwork',
       artistContribs: '_contrib',
       artTags: 'artTag',
+      mainArtwork: '_mainArtwork',
     }],
 
     ['flashData', {
@@ -472,6 +473,63 @@ export function filterReferenceErrors(wikiData, {
 
                   return boundFind.group(groupRef);
                 };
+                break;
+
+              case '_mainArtwork':
+                findFn = ref => {
+                  // Mocking what's going on in various byob implementations
+                  // at once because screw everything! Accesses the current thing
+                  // to determine which implementation is really relevant,
+                  // watch out.
+
+                  const fromArtwork = thing;
+
+                  let toThing;
+                  if (fromArtwork.isAlbumCoverArtwork) {
+                    const mixed =
+                      find.mixed({
+                        prioritize: ['album'],
+                        album: find.album,
+                        track: find.track,
+                      });
+
+                    const data =
+                      combineWikiDataArrays([
+                        wikiData.albumData,
+                        wikiData.trackData,
+                      ]);
+
+                    toThing =
+                      mixed(ref, data, {mode: 'error'});
+                  } else if (fromArtwork.isTrackArtwork) {
+                    const fromTrack = fromArtwork.thing;
+
+                    toThing =
+                      (ref === 'main release'
+                        ? fromTrack.mainReleaseTrack
+                        : boundFind.track(ref, {mode: 'error'}));
+                  }
+
+                  const toArtworkList =
+                    (toThing.isTrack
+                      ? toThing.trackArtworks
+                      : toThing.coverArtworks);
+
+                  const toArtwork =
+                    toArtworkList.find(artwork =>
+                      artwork.label === fromArtwork.label &&
+                      artwork.unqualifiedDirectory === fromArtwork.unqualifiedDirectory);
+
+                  if (toArtwork) {
+                    return toArtwork;
+                  } else {
+                    throw new Error(
+                      `No artwork matches label ${colors.green("${fromArtwork.label}")} ` +
+                      `and directory ${colors.blue(fromArtwork.unqualifiedDirectory)} on ` +
+                      inspect(toThing));
+                  }
+                };
+
                 break;
 
               case '_mainRelease':

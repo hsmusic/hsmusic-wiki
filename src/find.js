@@ -554,10 +554,11 @@ function findMixedHelper(config) {
     return matchHelper(fullRef, mode, {
       matchByDirectory: (referenceType, directory) => {
         if (!keys.includes(referenceType)) {
-          return oopsWrongReferenceType(mode, {
-            referenceType,
-            referenceTypes: keys,
-          });
+          return warnOrThrow(mode,
+            new WrongReferenceTypeFindError(
+                `${referenceType}:${directory}`,
+              referenceType,
+              keys));
         }
 
         const match = byDirectory[referenceType][directory];
