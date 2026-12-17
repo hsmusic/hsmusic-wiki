@@ -1,3 +1,5 @@
+import {compareKebabCase} from '#wiki-data';
+
 export default {
   query: (artwork) => ({
     attachedArtistContribs:
@@ -54,10 +56,18 @@ export default {
 
     showAsReusedFromAlbum:
       (artwork.isReusedArtwork &&
-       artwork.thing.isTrack &&
+       artwork.isTrackArtwork &&
        artwork.thing.otherReleases.includes(artwork.mainArtwork.thing)
 
         ? artwork.mainArtwork.thing.album.name
+
+     : artwork.isReusedArtwork &&
+       artwork.isAlbumCoverArtwork &&
+       artwork.mainArtwork.isTrackArtwork &&
+       compareKebabCase(artwork.thing.name, artwork.mainArtwork.thing.name)
+
+        ? artwork.mainArtwork.thing.album.name
+
         : false),
 
     showFilename:

@@ -791,7 +791,8 @@
 
   p.image-details.origin-details .origin-details-line,
   p.image-details.origin-details .file-notes-line,
-  p.image-details.origin-details .filename-line {
+  p.image-details.origin-details .filename-line,
+  p.image-details.origin-details .reused-from-line {
     display: block;
     margin-top: 0.25em;
   }

@@ -1,4 +1,5 @@
 import {empty} from '#sugar';
+import {compareKebabCase} from '#wiki-data';
 
 export default {
   query: (contrib) => ({
@@ -46,9 +47,16 @@ export default {
 
     showAsReusedFromAlbum:
       query.artwork.isReusedArtwork &&
-      query.artwork.thing.isTrack &&
-      query.artwork.thing.otherReleases
-        .includes(query.artwork.mainArtwork.thing),
+
+      ((query.artwork.isTrackArtwork &&
+        query.artwork.thing.otherReleases
+          .includes(query.artwork.mainArtwork.thing)) ||
+
+       (query.artwork.isAlbumCoverArtwork &&
+        query.artwork.mainArtwork.isTrackArtwork &&
+        compareKebabCase(
+          query.artwork.thing.name,
+          query.artwork.mainArtwork.thing.name))),
   }),
 
   slots: {
