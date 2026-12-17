@@ -90,6 +90,7 @@ export default {
 
               return relations.credit.slots({
                 showAnnotation: true,
+                showMainName: true,
                 showExternalLinks: true,
                 showChronology: true,
                 showWikiEdits: true,

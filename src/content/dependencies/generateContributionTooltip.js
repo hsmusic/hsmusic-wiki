@@ -82,6 +82,7 @@ export default {
   }),
 
   slots: {
+    showMainName: {type: 'boolean'},
     showExternalLinks: {type: 'boolean'},
     showChronology: {type: 'boolean'},
 
@@ -100,6 +101,7 @@ export default {
           ((html.isBlank(relations.externalLinkSection) ||
             !slots.showExternalLinks) &&
 
+            slots.showMainName &&
             data.creditedName &&
             !compareKebabCase(data.creditedName, data.artistName)) &&
 
@@ -110,6 +112,7 @@ export default {
               })),
 
           html.tags([
+            slots.showMainName &&
             data.creditedName &&
             !compareKebabCase(data.creditedName, data.artistName) &&
               html.tag('span', {class: 'main-name'},

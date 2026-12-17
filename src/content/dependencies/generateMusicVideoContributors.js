@@ -1,5 +1,6 @@
 const contributionSlots = {
   showAnnotation: true,
+  showMainName: true,
   showChronology: true,
   showExternalLinks: true,
   chronologyKind: 'musicVideoContribution',

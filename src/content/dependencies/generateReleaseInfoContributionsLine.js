@@ -16,6 +16,7 @@ export default {
   generate: (relations, slots) =>
     relations.credit.slots({
       showAnnotation: true,
+      showMainName: true,
       showExternalLinks: true,
       showChronology: true,
       showWikiEdits: true,

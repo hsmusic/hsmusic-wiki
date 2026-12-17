@@ -122,6 +122,7 @@ export default {
     additionalStringOptions: {validate: v => v.isObject},
 
     showAnnotation: {type: 'boolean', default: false},
+    showMainName: {type: 'boolean', default: false},
     showExternalLinks: {type: 'boolean', default: false},
     showChronology: {type: 'boolean', default: false},
     showWikiEdits: {type: 'boolean', default: false},
@@ -141,6 +142,7 @@ export default {
     ]) {
       link.setSlots({
         showAnnotation: slots.showAnnotation,
+        showMainName: slots.showMainName,
         showExternalLinks: slots.showExternalLinks,
         showChronology: slots.showChronology,
         chronologyKind: slots.chronologyKind,

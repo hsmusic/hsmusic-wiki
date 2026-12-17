@@ -24,6 +24,7 @@ export default {
     for (const link of contributionLinks) {
       link.setSlots({
         showAnnotation: true,
+        showMainName: true,
         showExternalLinks: true,
         showChronology: true,
         preventWrapping: false,

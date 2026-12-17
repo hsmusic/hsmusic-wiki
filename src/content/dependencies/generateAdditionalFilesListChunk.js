@@ -59,6 +59,7 @@ export default {
                       entryCapsule + '.credit',
 
                     showAnnotation: true,
+                    showMainName: true,
                     showExternalLinks: true,
                     showChronology: true,
 

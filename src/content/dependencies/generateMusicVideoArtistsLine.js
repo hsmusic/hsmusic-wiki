@@ -19,6 +19,7 @@ export default {
             language.encapsulate(artistsLineCapsule, 'credit'),
 
           showAnnotation: true,
+          showMainName: true,
           showChronology: true,
           showExternalLinks: true,
 

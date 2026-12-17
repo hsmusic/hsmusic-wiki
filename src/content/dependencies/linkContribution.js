@@ -20,6 +20,7 @@ export default {
     content: {type: 'html', mutable: false},
 
     showAnnotation: {type: 'boolean', default: false},
+    showMainName: {type: 'boolean', default: false},
     showExternalLinks: {type: 'boolean', default: false},
     showChronology: {type: 'boolean', default: false},
 
@@ -47,6 +48,7 @@ export default {
         // content. Otherwise, the coming-up html.isBlank() always reports
         // the tooltip as blank!
         relations.tooltip.setSlots({
+          showMainName: slots.showMainName,
           showExternalLinks: slots.showExternalLinks,
           showChronology: slots.showChronology,
           chronologyKind: slots.chronologyKind,
