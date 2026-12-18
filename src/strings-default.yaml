@@ -803,6 +803,9 @@ misc:
       page: "Homestuck (page {PAGE})"
       secretPage: "Homestuck (secret page)"
 
+    hatchetfieldMusicWiki:
+      archive: "wiki archive"
+
     hsmusic:
       _: "HSMusic"
       archive: "HSMusic (wiki archive)"

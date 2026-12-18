@@ -458,6 +458,17 @@ export const externalLinkSpec = [
   },
 
   {
+    match: {
+      domain: 'hatchetfield.hsmusic.wiki',
+      pathname: /^media\/misc\/archive/,
+    },
+
+    platform: 'hatchetfieldMusicWiki.archive',
+
+    icon: 'globe',
+  },
+
+  {
     match: {domain: 'homestuck.com'},
     platform: 'homestuck',
     icon: 'globe',
