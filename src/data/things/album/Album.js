@@ -298,20 +298,6 @@ export class Album extends Thing {
       },
     ],
 
-    showAlbumInAllTracks: [
-      exposeUpdateValueOrContinue({
-        validate: input.value(isBoolean),
-      }),
-
-      {
-        dependencies: ['style'],
-        compute: ({style}) =>
-          (style === 'in-game vgm'
-            ? true
-            : false),
-      },
-    ],
-
     showTrackSectionInNavBar: flag(V(true)),
     showArtistsInTrackList: flag(V(true)),
 
@@ -969,7 +955,6 @@ export class Album extends Thing {
       'Listed in Galleries': {property: 'isListedInGalleries'},
 
       'Has Track Numbers': {property: 'hasTrackNumbers'},
-      'Show Album In All Tracks': {property: 'showAlbumInAllTracks'},
       'Show Section In Nav Bar': {property: 'showTrackSectionInNavBar'},
       'Show Artists In Track List': {property: 'showArtistsInTrackList'},
       'Show Name Details On Track Pages': {property: 'showNameDetailsOnTrackPages'},
