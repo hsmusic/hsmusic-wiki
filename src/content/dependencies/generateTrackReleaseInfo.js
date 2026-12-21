@@ -113,7 +113,10 @@ export default {
 
           language.$(capsule, 'duration', {
             [language.onlyIfOptions]: ['duration'],
-            duration: language.formatDuration(data.duration),
+            duration:
+              language.formatDuration(data.duration, {
+                showZero: true,
+              }),
           }),
         ]),
 

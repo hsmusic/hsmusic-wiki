@@ -14,9 +14,9 @@ export default {
       relation('generateColorStyleAttribute', track.color),
 
     missingDuration:
-      (track.duration
-        ? null
-        : relation('generateTrackListMissingDuration')),
+      (track.duration === null
+        ? relation('generateTrackListMissingDuration')
+        : null),
   }),
 
   data: (track, _contextContributions) => ({
@@ -36,10 +36,10 @@ export default {
       track.nameDetailOnTrackPage,
 
     duration:
-      track.duration ?? 0,
+      track.duration,
 
     trackHasDuration:
-      !!track.duration,
+      track.duration !== null,
 
     trackNumber:
       track.trackNumber,
@@ -129,7 +129,9 @@ export default {
                   (data.trackHasDuration
                     ? language.$(accentCapsule, 'duration', {
                         duration:
-                          language.formatDuration(data.duration),
+                          language.formatDuration(data.duration, {
+                            showZero: true,
+                          }),
                       })
                     : relations.missingDuration);
               }

@@ -1,7 +1,7 @@
 export default {
   query: (track, album) => ({
     trackHasDuration:
-      !!track.duration,
+      track.duration !== null,
 
     sectionHasDuration:
       !album.trackSections
