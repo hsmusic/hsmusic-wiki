@@ -174,11 +174,6 @@ export default {
               date: language.formatDate(data.dateAddedToWiki),
             })),
 
-          data.style !== 'in-game vgm' &&
-          data.style !== 'meta' &&
-          !html.isBlank(relations.artistCommentaryEntries) &&
-            html.tag('hr', {class: 'main-separator'}),
-
           html.tags([
             relations.contentHeading.cloneWithSlots({
               attributes: {id: 'additional-files'},

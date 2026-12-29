@@ -324,27 +324,13 @@
     content: "(split)";
   }
 
-  #content hr.main-separator {
-    color: var(--dim-color);
-    clear: none;
-    margin-top: -0.25em;
-    margin-bottom: 1.75em;
-  }
-
-  #content hr.main-separator::before {
-    content: "♦";
-    font-size: 1.2em;
-  }
-
-  #content hr.split,
-  #content hr.main-separator {
+  #content hr.split {
     position: relative;
     overflow: hidden;
     border: none;
   }
 
-  #content hr.split::after,
-  #content hr.main-separator::after {
+  #content hr.split::after {
     display: inline-block;
     content: "";
     width: calc(100% - min(calc(8vw - 35px), 45px));
@@ -356,10 +342,6 @@
   #content hr.split::after {
     border: 1px inset currentColor;
     margin-top: -2px;
-  }
-
-  #content hr.main-separator::after {
-    border-bottom: 1px solid currentColor;
   }
 
   hr.cute,

@@ -355,11 +355,6 @@ export default {
                 date: language.formatDate(data.dateAlbumAddedToWiki),
               })),
 
-          data.firstTrackInSingle &&
-          (!html.isBlank(relations.lyricsSection) ||
-           !html.isBlank(relations.artistCommentarySection)) &&
-            html.tag('hr', {class: 'main-separator'}),
-
           data.needsLyrics &&
           html.isBlank(relations.lyricsSection) &&
             html.tag('p',
