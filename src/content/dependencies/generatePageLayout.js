@@ -121,6 +121,12 @@ export default {
       mutable: false,
     },
 
+    // Not to be confused with html.metatag()...
+    metaTags: {
+      type: 'html',
+      mutable: false,
+    },
+
     mainClasses: {
       validate: v => v.sparseArrayOf(v.isString),
       default: [],
@@ -783,6 +789,8 @@ export default {
                 href,
               }))),
           */
+
+          slots.metaTags,
 
           hasSocialEmbed &&
             slots.socialEmbed

@@ -3,6 +3,9 @@ export default {
     wikiName:
       wikiInfo.name,
 
+    canonicalBase:
+      wikiInfo.canonicalBase,
+
     enableNews:
       wikiInfo.enableNews,
   }),
@@ -46,15 +49,29 @@ export default {
   data: (sprawl) => ({
     wikiName:
       sprawl.wikiName,
+
+    canonicalBase:
+      sprawl.canonicalBase,
   }),
 
-  generate: (data, relations) =>
+  generate: (data, relations, {html}) =>
     relations.layout.slots({
       title: data.wikiName,
       showWikiNameInTitle: false,
       wallpaper: 'meta',
 
       styleTags: [relations.bannerStyle],
+
+      metaTags: [
+        data.canonicalBase &&
+          html.tag('script', {type: 'application/ld+json'},
+            `{\n` +
+            `  "@context": "https://schema.org",\n` +
+            `  "@type": "WebSite",\n` +
+            `  "name": ${JSON.stringify(data.wikiName)},\n` +
+            `  "url": ${JSON.stringify(data.canonicalBase)}\n` +
+            `}`),
+      ],
 
       mainClasses: ['top-index'],
       headingMode: 'static',
